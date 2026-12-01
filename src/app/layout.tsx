@@ -10,7 +10,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.siteUrl),
   title: {
-    default: "WeAct Global — PAN-India Verification, Due Diligence & Field Operations",
+    default: "WeAct Global | PAN-India Verification, Due Diligence & Field Operations",
     template: "%s | WeAct Global",
   },
   description:
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: SITE_CONFIG.legalName,
-    title: "WeAct Global — PAN-India Verification, Due Diligence & Field Operations",
+    title: "WeAct Global | PAN-India Verification, Due Diligence & Field Operations",
     description:
       "3,200+ trained field staff across 585+ cities and 10,000+ PIN codes. Geo-tagged CPV, KYC, merchant onboarding verification, third-party audits, and onsite IT support.",
   },

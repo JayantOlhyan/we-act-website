@@ -89,35 +89,40 @@ export function EnquiryForm({
         return;
       }
 
-      // 2. Best-effort Netlify Forms capture for exportable CSV enquiry log
-      const formBody = new URLSearchParams({
-        "form-name": "enquiry",
-        website_url: payload.website_url,
-        name: payload.name,
-        company: payload.company,
-        role: payload.role,
-        phone: payload.phone,
-        email: payload.email,
-        service: payload.service,
-        message: payload.message,
-        consent: payload.consent ? "yes" : "no",
-        utm_source: payload.utm_source,
-        utm_medium: payload.utm_medium,
-        utm_campaign: payload.utm_campaign,
-        utm_content: payload.utm_content,
-        landing_page: payload.landing_page,
-        referrer: payload.referrer,
-        submitted_at: payload.submitted_at,
-        source_page: payload.source_page,
-      });
+      // 2. Netlify Forms capture in production (skip on localhost where static __forms.html returns 405)
+      const isLocalhost =
+        typeof window !== "undefined" &&
+        (window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1");
 
-      await fetch("/__forms.html", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: formBody.toString(),
-      }).catch(() => {
-        // Local dev does not intercept Netlify Forms; /api/enquiry already validated & logged
-      });
+      if (!isLocalhost) {
+        const formBody = new URLSearchParams({
+          "form-name": "enquiry",
+          website_url: payload.website_url,
+          name: payload.name,
+          company: payload.company,
+          role: payload.role,
+          phone: payload.phone,
+          email: payload.email,
+          service: payload.service,
+          message: payload.message,
+          consent: payload.consent ? "yes" : "no",
+          utm_source: payload.utm_source,
+          utm_medium: payload.utm_medium,
+          utm_campaign: payload.utm_campaign,
+          utm_content: payload.utm_content,
+          landing_page: payload.landing_page,
+          referrer: payload.referrer,
+          submitted_at: payload.submitted_at,
+          source_page: payload.source_page,
+        });
+
+        await fetch("/__forms.html", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: formBody.toString(),
+        }).catch(() => {});
+      }
 
       trackEvent("form_submit", {
         service: payload.service,

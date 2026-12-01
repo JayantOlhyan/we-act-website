@@ -20,9 +20,9 @@ export default async function ThankYouPage({ searchParams }: ThankYouPageProps) 
   const matchedService = SERVICE_OPTIONS.find((s) => s.value === params.service);
 
   return (
-    <section className="bg-background weact-vignette">
+    <section className="bg-background">
       <div className="mx-auto max-w-[760px] px-5 py-16 sm:px-8 md:py-24">
-        <div className="rounded-lg border border-border bg-surface p-7 sm:p-10">
+        <div className="weact-card-elevated rounded-xl p-7 sm:p-10">
           <div className="flex items-center gap-3 text-success">
             <CheckCircle2 className="size-7 shrink-0" aria-hidden="true" />
             <span className="font-mono text-sm font-medium">Enquiry logged</span>

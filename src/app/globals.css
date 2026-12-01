@@ -1,5 +1,5 @@
-/* hallmark: v2.0.0 | genre: modern-minimal | theme: weact-daylight-3d (DESIGN.md locked) | signature: daylight-3d-scroll-prism-and-india-coverage-console */
-/* critique: crisp daylight architectural white & warm stone surface hierarchy with WeAct Charcoal & Signal Orange 3D scroll prism, editorial photography, and AA+ contrast */
+/* hallmark: v2.0.0 | genre: modern-minimal | theme: weact-daylight-institutional (DESIGN.md locked) | signature: pan-india-operational-network-and-3d-monolith */
+/* critique: pure architectural daylight white & warm stone palette with flat solid WeAct Charcoal and Signal Orange controls, zero AI gradients or glows, and verified factual content */
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -10,7 +10,6 @@
   --surface: oklch(0.968 0.004 82);
   --surface-elevated: oklch(1 0 0);
   --surface-input: oklch(1 0 0);
-  --surface-vignette: oklch(0.945 0.024 55);
   --surface-dark: oklch(0.22 0.004 55);
   --surface-dark-foreground: oklch(0.975 0.002 85);
   --surface-dark-muted: oklch(0.76 0.005 75);
@@ -30,13 +29,13 @@
   --border-strong: oklch(0.79 0.007 75);
   --input: oklch(0.79 0.007 75);
 
-  /* Signal Accent (WeAct Orange #F08030 family) */
+  /* Signal Accent (WeAct Orange #F08030 family — flat solid tones, zero glow) */
   --accent: oklch(0.713 0.163 48.2);
-  --accent-bright: oklch(0.77 0.15 55);
+  --accent-hover: oklch(0.665 0.165 47);
   --accent-deep: oklch(0.52 0.145 45);
   --accent-foreground: oklch(0.16 0.004 55);
   --accent-text: oklch(0.52 0.145 45);
-  --accent-subtle: oklch(0.955 0.028 52);
+  --accent-subtle: oklch(0.955 0.024 52);
 
   /* Primary Action (WeAct Charcoal button with crisp white ink) */
   --primary: oklch(0.235 0.004 55);
@@ -65,7 +64,6 @@
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
   --color-surface-input: var(--surface-input);
-  --color-surface-vignette: var(--surface-vignette);
   --color-surface-dark: var(--surface-dark);
   --color-surface-dark-foreground: var(--surface-dark-foreground);
   --color-surface-dark-muted: var(--surface-dark-muted);
@@ -80,7 +78,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
-  --color-accent-bright: var(--accent-bright);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-deep: var(--accent-deep);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-text: var(--accent-text);
@@ -138,59 +136,39 @@
   }
 }
 
-/* Daylight warm architectural aura + subtle technical dot grid */
-.weact-vignette {
-  background-image:
-    radial-gradient(
-      ellipse 65% 55% at 74% 42%,
-      color-mix(in oklch, var(--surface-vignette) 70%, transparent) 0%,
-      transparent 72%
-    ),
-    radial-gradient(
-      color-mix(in oklch, var(--border-strong) 45%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 100% 100%, 24px 24px;
-}
-
-/* Signature horizontal gradient CTA (WeAct Orange -> Warm Amber with dark ink) */
-.weact-cta-gradient {
-  background-image: linear-gradient(
-    90deg,
-    var(--accent) 0%,
-    var(--accent-bright) 100%
-  );
+/* Solid institutional WeAct Signal Orange CTA (zero hue gradient, zero glow) */
+.weact-cta-solid {
+  background-color: var(--accent);
   color: var(--accent-foreground);
-  box-shadow: 0 2px 10px -2px color-mix(in oklch, var(--accent) 35%, transparent);
 }
 
-.weact-cta-gradient:hover {
-  filter: brightness(0.97);
+.weact-cta-solid:hover {
+  background-color: var(--accent-hover);
 }
 
-/* Perfios-style elevated active switcher tab on light canvas with sharp 2px orange bottom line */
+/* Perfios-style elevated active switcher tab on white canvas with crisp 2px orange bottom line */
 .weact-tab-active {
   background-color: var(--surface-elevated);
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
   border-bottom: 2px solid var(--accent);
-  box-shadow: 0 4px 16px -6px color-mix(in oklch, var(--foreground) 8%, transparent);
+  box-shadow: 0 2px 10px -4px color-mix(in oklch, var(--foreground) 8%, transparent);
 }
 
-/* Subtle daylight card elevation */
+/* Crisp daylight card elevation with neutral shadow */
 .weact-card-elevated {
   background-color: var(--surface-elevated);
   border: 1px solid var(--border);
-  box-shadow: 0 8px 28px -12px color-mix(in oklch, var(--foreground) 7%, transparent);
+  box-shadow: 0 4px 18px -10px color-mix(in oklch, var(--foreground) 7%, transparent);
   transition: border-color 450ms ease-out, box-shadow 450ms ease-out;
 }
 
-/* Soft calm arrival highlight after smooth full-page glide to #enquiry */
+/* Calm arrival highlight after smooth full-page glide to #enquiry */
 .weact-enquiry-arrived {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 18%, transparent),
-    0 12px 32px -12px color-mix(in oklch, var(--foreground) 10%, transparent);
+  box-shadow: 0 0 0 2px var(--accent),
+    0 8px 24px -12px color-mix(in oklch, var(--foreground) 10%, transparent);
 }
 
 /* CSS 3D stage helpers */
@@ -207,49 +185,11 @@
   backface-visibility: hidden;
 }
 
-@keyframes weact-tile-drift-up {
-  0% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-  100% {
-    transform: translateY(0px);
-  }
-}
-
-@keyframes weact-tile-drift-down {
-  0% {
-    transform: translateY(-8px);
-  }
-  50% {
-    transform: translateY(0px);
-  }
-  100% {
-    transform: translateY(-8px);
-  }
-}
-
-.weact-float-slow {
-  animation: weact-tile-drift-up 9s ease-in-out infinite;
-}
-
-.weact-float-slow-alt {
-  animation: weact-tile-drift-down 10s ease-in-out infinite;
-}
-
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .weact-float-slow,
-  .weact-float-slow-alt {
-    animation: none !important;
-    transform: none !important;
-  }
-
   *,
   *::before,
   *::after {

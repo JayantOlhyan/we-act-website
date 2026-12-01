@@ -72,8 +72,8 @@ export function IndiaCoverageConsole() {
                     <span className="text-base font-semibold text-foreground">
                       {item.zone}
                     </span>
-                    <span className="font-mono text-xs text-accent-text">
-                      Active
+                    <span className="text-xs font-medium text-accent-text">
+                      {isActive ? "Selected" : "View"}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground line-clamp-1">
@@ -82,6 +82,17 @@ export function IndiaCoverageConsole() {
                 </button>
               );
             })}
+
+            <p className="mt-2 rounded-md border border-border bg-surface-elevated px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+              Need coverage in additional cities or specific PIN codes?{" "}
+              <a
+                href="#enquiry"
+                className="font-medium text-accent-text underline underline-offset-4"
+              >
+                Confirm PIN availability
+              </a>{" "}
+              directly with our Director desk.
+            </p>
           </div>
 
           {/* Center: Architectural SVG India PIN-Grid Dispatch Visualizer */}

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <section className="bg-background weact-vignette">
+    <section className="bg-background">
       <div className="mx-auto max-w-[820px] px-5 py-12 sm:px-8 md:py-16">
         <Link
           href="/"

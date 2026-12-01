@@ -233,7 +233,6 @@ export const LIFECYCLE_STAGES = [
   {
     id: "cpv",
     label: "Customer Profile Verification",
-    code: "WF-CPV-01",
     summary:
       "Validate applicant residence, office presence, and neighbourhood standing across 10,000+ PIN codes before credit approval or onboarding.",
     evidence: "Geo-tagged premises photographs, subject consent log, and structured CPV report.",
@@ -244,7 +243,6 @@ export const LIFECYCLE_STAGES = [
   {
     id: "kyc-due-diligence",
     label: "Physical KYC & Due Diligence",
-    code: "WF-KYC-02",
     summary:
       "Bridge digital onboarding gaps with verified physical KYC visits, original document sighting, and tele-verification across Tier I to Tier III locations.",
     evidence: "Time-stamped identity validation, encrypted mobile submission, and audit trail.",
@@ -255,7 +253,6 @@ export const LIFECYCLE_STAGES = [
   {
     id: "merchant-onboarding",
     label: "Merchant Onboarding Audits",
-    code: "WF-MRC-03",
     summary:
       "Confirm actual business existence, storefront signage, operational activity, and premises compliance for payment gateways and fintech aggregators.",
     evidence: "Storefront, interior, GPS coordinate stamp, and merchant verification checklist.",
@@ -266,7 +263,6 @@ export const LIFECYCLE_STAGES = [
   {
     id: "dealer-mystery",
     label: "Dealer & Mystery Audits",
-    code: "WF-AUD-04",
     summary:
       "Inspect third-party dealers, distributors, and retail touchpoints for authenticity, stocking standards, and brand-process adherence.",
     evidence: "Field audit scoring sheet, photographic proof, and escalation-ready summary.",
@@ -277,7 +273,6 @@ export const LIFECYCLE_STAGES = [
   {
     id: "bgv",
     label: "Background Verification",
-    code: "WF-BGV-05",
     summary:
       "Execute physical address, reference, and document verification for workforce hiring, vendor empanelment, and partner risk screening.",
     evidence: "NDA-bound field verification record compliant with DPDP Act 2023 consent norms.",
@@ -288,7 +283,6 @@ export const LIFECYCLE_STAGES = [
   {
     id: "field-it",
     label: "Onsite Field IT Support",
-    code: "WF-ITS-06",
     summary:
       "Dispatch trained onsite engineers for laptops, desktops, and printers across distributed regional branches under ticketed SLAs.",
     evidence: "Signed service acknowledgement, geo-tagged attendance, and asset ticket closure.",
@@ -298,10 +292,23 @@ export const LIFECYCLE_STAGES = [
   },
 ] as const;
 
+export const WHY_PARTNER_POINTS = [
+  "PAN-India last-mile service coverage across metros, Tier I, II & III towns",
+  "A field network of 3,200+ trained staff supported by PIN-code-based mapping",
+  "Technology-enabled call allocation, movement tracking, and geo-tagged reporting",
+  "SLA and TAT-driven service protocols (48-72 hour turnaround subject to scope)",
+  "Structured escalation matrix and fallback backup coverage",
+  "Regional language capabilities among on-ground field executives",
+  "ISO 9001:2015 quality controls, NDA governance, and DPDP consent documentation",
+] as const;
+
+/**
+ * Verified zones explicitly documented in WeAct Company Profile Page 3 (North, South, and East zones).
+ */
 export const INDIA_COVERAGE_ZONES = [
   {
     id: "north",
-    zone: "North India Zone",
+    zone: "North Zone",
     hubs: "New Delhi HQ, NCR, Chandigarh, Jaipur, Lucknow, Dehradun, Ludhiana",
     tiers: "Metros, Tier I, Tier II, Tier III & semi-urban PIN clusters",
     languages: "Hindi, Punjabi, English & regional dialects",
@@ -315,11 +322,11 @@ export const INDIA_COVERAGE_ZONES = [
   },
   {
     id: "south",
-    zone: "South India Zone",
+    zone: "South Zone",
     hubs: "Bengaluru, Chennai, Hyderabad, Kochi, Coimbatore, Visakhapatnam, Mysuru",
-    tiers: "Metro IT corridors, Tier I/II commercial hubs & rural taluk PIN codes",
+    tiers: "Metro commercial hubs, Tier I/II cities & semi-urban PIN codes",
     languages: "Kannada, Tamil, Telugu, Malayalam & English",
-    capabilities: "Native-language CPV/KYC executives, fintech merchant onboarding & enterprise IT support",
+    capabilities: "Regional-language CPV/KYC executives, fintech merchant onboarding & enterprise IT support",
     mapCoords: [
       { city: "Hyderabad", cx: 162, cy: 232 },
       { city: "Bengaluru", cx: 144, cy: 274 },
@@ -329,30 +336,16 @@ export const INDIA_COVERAGE_ZONES = [
   },
   {
     id: "east",
-    zone: "East & North-East Zone",
+    zone: "East Zone",
     hubs: "Kolkata, Bhubaneswar, Patna, Ranchi, Guwahati, Siliguri, Jamshedpur",
     tiers: "Eastern commercial centres, industrial towns & last-mile semi-urban districts",
     languages: "Bengali, Odia, Assamese, Hindi & English",
-    capabilities: "Deep last-mile address verification, insurance KYC, distributor audits & branch IT",
+    capabilities: "Last-mile address verification, insurance KYC, distributor audits & branch IT support",
     mapCoords: [
       { city: "Patna", cx: 218, cy: 145 },
       { city: "Kolkata", cx: 244, cy: 184 },
       { city: "Bhubaneswar", cx: 222, cy: 214 },
       { city: "Guwahati", cx: 278, cy: 136 },
-    ],
-  },
-  {
-    id: "west-central",
-    zone: "West & Central Corridor",
-    hubs: "Mumbai, Pune, Ahmedabad, Surat, Nagpur, Indore, Bhopal, Raipur",
-    tiers: "BFSI headquarters, MSME industrial belts & high-volume merchant clusters",
-    languages: "Marathi, Gujarati, Hindi & English",
-    capabilities: "High-density BFSI due diligence, payment aggregator merchant checks & field IT",
-    mapCoords: [
-      { city: "Ahmedabad", cx: 96, cy: 174 },
-      { city: "Indore", cx: 134, cy: 180 },
-      { city: "Mumbai", cx: 102, cy: 224 },
-      { city: "Pune", cx: 114, cy: 238 },
     ],
   },
 ] as const;

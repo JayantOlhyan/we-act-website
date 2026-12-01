@@ -20,6 +20,8 @@ const EMPTY_ATTRIBUTION: AttributionData = {
 
 /**
  * Captures first-touch UTM parameters, landing page, and referrer into sessionStorage.
+ * If a prior visit in the same session had no UTMs (direct) and the user subsequently
+ * arrives with UTM parameters (e.g. from LinkedIn), upgrades attribution to record those UTMs.
  * Wrapped in try/catch so restricted browsers never break page rendering.
  */
 export function captureFirstTouchAttribution(): AttributionData {
@@ -28,10 +30,19 @@ export function captureFirstTouchAttribution(): AttributionData {
   }
 
   try {
+    const params = new URLSearchParams(window.location.search);
+    const incomingUtmSource = params.get("utm_source") ?? "";
+    const incomingUtmMedium = params.get("utm_medium") ?? "";
+    const incomingUtmCampaign = params.get("utm_campaign") ?? "";
+    const incomingUtmContent = params.get("utm_content") ?? "";
+    const hasIncomingUtms = Boolean(
+      incomingUtmSource || incomingUtmMedium || incomingUtmCampaign || incomingUtmContent
+    );
+
     const existingRaw = window.sessionStorage.getItem(STORAGE_KEY);
     if (existingRaw) {
       const parsed = JSON.parse(existingRaw) as Partial<AttributionData>;
-      return {
+      const existing: AttributionData = {
         utm_source: parsed.utm_source ?? "",
         utm_medium: parsed.utm_medium ?? "",
         utm_campaign: parsed.utm_campaign ?? "",
@@ -39,14 +50,25 @@ export function captureFirstTouchAttribution(): AttributionData {
         landing_page: parsed.landing_page ?? "",
         referrer: parsed.referrer ?? "",
       };
+
+      const existingHasUtms = Boolean(
+        existing.utm_source ||
+          existing.utm_medium ||
+          existing.utm_campaign ||
+          existing.utm_content
+      );
+
+      // Keep true first-touch UTMs once captured; upgrade only if existing had none and incoming has UTMs
+      if (existingHasUtms || !hasIncomingUtms) {
+        return existing;
+      }
     }
 
-    const params = new URLSearchParams(window.location.search);
     const firstTouch: AttributionData = {
-      utm_source: params.get("utm_source") ?? "",
-      utm_medium: params.get("utm_medium") ?? "",
-      utm_campaign: params.get("utm_campaign") ?? "",
-      utm_content: params.get("utm_content") ?? "",
+      utm_source: incomingUtmSource,
+      utm_medium: incomingUtmMedium,
+      utm_campaign: incomingUtmCampaign,
+      utm_content: incomingUtmContent,
       landing_page: `${window.location.pathname}${window.location.search}`,
       referrer: document.referrer || "",
     };

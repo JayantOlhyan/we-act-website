@@ -19,7 +19,7 @@ const PROFILE_CONTENTS = [
 
 export default function CompanyProfilePage() {
   return (
-    <section className="bg-background weact-vignette">
+    <section className="bg-background">
       <div className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 md:py-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-5">

@@ -81,29 +81,36 @@ export function CompanyProfileForm() {
         return;
       }
 
-      const formBody = new URLSearchParams({
-        "form-name": "company-profile",
-        website_url: payload.website_url,
-        name: payload.name,
-        company: payload.company,
-        role: payload.role,
-        phone: payload.phone,
-        consent: payload.consent ? "yes" : "no",
-        utm_source: payload.utm_source,
-        utm_medium: payload.utm_medium,
-        utm_campaign: payload.utm_campaign,
-        utm_content: payload.utm_content,
-        landing_page: payload.landing_page,
-        referrer: payload.referrer,
-        submitted_at: payload.submitted_at,
-        source_page: payload.source_page,
-      });
+      const isLocalhost =
+        typeof window !== "undefined" &&
+        (window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1");
 
-      await fetch("/__forms.html", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: formBody.toString(),
-      }).catch(() => {});
+      if (!isLocalhost) {
+        const formBody = new URLSearchParams({
+          "form-name": "company-profile",
+          website_url: payload.website_url,
+          name: payload.name,
+          company: payload.company,
+          role: payload.role,
+          phone: payload.phone,
+          consent: payload.consent ? "yes" : "no",
+          utm_source: payload.utm_source,
+          utm_medium: payload.utm_medium,
+          utm_campaign: payload.utm_campaign,
+          utm_content: payload.utm_content,
+          landing_page: payload.landing_page,
+          referrer: payload.referrer,
+          submitted_at: payload.submitted_at,
+          source_page: payload.source_page,
+        });
+
+        await fetch("/__forms.html", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: formBody.toString(),
+        }).catch(() => {});
+      }
 
       trackEvent("profile_download", {
         utm_source: payload.utm_source || "direct",

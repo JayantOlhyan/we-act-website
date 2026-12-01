@@ -16,8 +16,6 @@ interface WeActPrism3DProps {
   scrollProgress?: MotionValue<number>;
   /** Visual scale preset */
   variant?: "stage" | "compact";
-  /** Optional diagonal light beam opacity multiplier */
-  beamOpacity?: MotionValue<number> | number;
   className?: string;
 }
 
@@ -30,7 +28,6 @@ interface PrismBoxProps {
   topBg: string;
   backBg: string;
   borderColor: string;
-  glowShadow?: string;
 }
 
 function PrismBox({
@@ -42,7 +39,6 @@ function PrismBox({
   topBg,
   backBg,
   borderColor,
-  glowShadow,
 }: PrismBoxProps) {
   const halfW = width / 2;
   const halfH = height / 2;
@@ -53,17 +49,14 @@ function PrismBox({
       className="weact-prism-3d relative"
       style={{ width: `${width}px`, height: `${height}px` }}
     >
-      {/* Front */}
       <div
         className="weact-prism-face absolute inset-0"
         style={{
           background: frontBg,
           border: `1px solid ${borderColor}`,
-          boxShadow: glowShadow,
           transform: `translateZ(${halfD}px)`,
         }}
       />
-      {/* Back */}
       <div
         className="weact-prism-face absolute inset-0"
         style={{
@@ -72,7 +65,6 @@ function PrismBox({
           transform: `rotateY(180deg) translateZ(${halfD}px)`,
         }}
       />
-      {/* Right */}
       <div
         className="weact-prism-face absolute top-0"
         style={{
@@ -84,7 +76,6 @@ function PrismBox({
           transform: `rotateY(90deg) translateZ(${halfW}px)`,
         }}
       />
-      {/* Left */}
       <div
         className="weact-prism-face absolute top-0"
         style={{
@@ -96,7 +87,6 @@ function PrismBox({
           transform: `rotateY(-90deg) translateZ(${halfW}px)`,
         }}
       />
-      {/* Top */}
       <div
         className="weact-prism-face absolute left-0"
         style={{
@@ -108,7 +98,6 @@ function PrismBox({
           transform: `rotateX(90deg) translateZ(${halfH}px)`,
         }}
       />
-      {/* Bottom */}
       <div
         className="weact-prism-face absolute left-0"
         style={{
@@ -125,14 +114,12 @@ function PrismBox({
 }
 
 /**
- * Daylight Architectural 3D WeAct Prism Monolith:
- * Anodized Signal Orange upper block + Brushed Graphite Charcoal lower pillar
- * suspended over a crisp architectural coordinate ring & studio contact shadow.
+ * Clean architectural 3D WeAct Monolith (flat-shaded solid Signal Orange & Charcoal faces,
+ * neutral contact shadow, zero AI glows or radial washes).
  */
 export function WeActPrism3D({
   scrollProgress,
   variant = "stage",
-  beamOpacity = 0.85,
   className,
 }: WeActPrism3DProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -159,22 +146,22 @@ export function WeActPrism3D({
   const scrollRotateY = useTransform(
     activeProgress,
     [0, 0.25, 0.5, 0.78, 1],
-    [-26, 28, 22, -34, -20]
+    [-24, 26, 20, -30, -18]
   );
   const scrollRotateX = useTransform(
     activeProgress,
     [0, 0.3, 0.6, 0.85, 1],
-    [10, 6, 12, 14, 8]
+    [10, 7, 12, 13, 8]
   );
   const upperTwistZ = useTransform(
     activeProgress,
     [0, 0.35, 0.7, 1],
-    [-15, -22, -12, -17]
+    [-14, -20, -12, -16]
   );
   const upperLiftY = useTransform(
     activeProgress,
     [0, 0.35, 0.7, 1],
-    [-8, -16, -5, -10]
+    [-6, -14, -4, -8]
   );
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -182,8 +169,8 @@ export function WeActPrism3D({
     const rect = containerRef.current.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    rawPointerX.set(nx * 7);
-    rawPointerY.set(-ny * 7);
+    rawPointerX.set(nx * 6);
+    rawPointerY.set(-ny * 6);
   };
 
   const handlePointerLeave = () => {
@@ -207,54 +194,32 @@ export function WeActPrism3D({
       aria-hidden="true"
       className={cn(
         "weact-prism-scene relative flex items-center justify-center select-none",
-        isCompact ? "h-[300px] w-[260px]" : "h-[440px] w-[340px]",
+        isCompact ? "h-[280px] w-[240px]" : "h-[420px] w-[320px]",
         className
       )}
     >
-      {/* Architectural coordinate ring & warm daylight studio backplate */}
+      {/* Crisp architectural hairline circle (zero glow) */}
+      <div className="pointer-events-none absolute inset-6 rounded-full border border-border bg-surface/50" />
+
+      {/* Neutral ground contact shadow */}
       <div
-        className="pointer-events-none absolute inset-4 rounded-full border border-border-strong/60"
+        className="pointer-events-none absolute bottom-6 left-1/2 h-6 w-40 -translate-x-1/2 rounded-full blur-md"
         style={{
-          background:
-            "radial-gradient(circle, color-mix(in oklch, var(--accent) 16%, var(--surface)) 0%, transparent 72%)",
+          backgroundColor: "color-mix(in oklch, var(--foreground) 12%, transparent)",
         }}
       />
-      <div className="pointer-events-none absolute inset-12 rounded-full border border-dashed border-border-strong/70" />
-
-      {/* Studio contact shadow on white ground */}
-      <div
-        className="pointer-events-none absolute bottom-5 left-1/2 h-8 w-48 -translate-x-1/2 rounded-full blur-xl"
-        style={{
-          background:
-            "radial-gradient(ellipse, color-mix(in oklch, var(--foreground) 26%, transparent) 0%, transparent 75%)",
-        }}
-      />
-
-      {/* Diagonal copper-orange hairline ray across prism junction */}
-      <motion.div
-        style={{ opacity: prefersReducedMotion ? 0.65 : beamOpacity }}
-        className="pointer-events-none absolute left-1/2 top-[43%] h-[1.5px] w-[340px] -translate-x-1/2 -rotate-[24deg]"
-      >
-        <div
-          className="h-full w-full"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent 0%, var(--accent-deep) 48%, transparent 100%)",
-          }}
-        />
-      </motion.div>
 
       <motion.div
         className="weact-prism-3d relative flex flex-col items-center gap-3"
         style={
           prefersReducedMotion
-            ? { transform: "rotateX(9deg) rotateY(-24deg)" }
+            ? { transform: "rotateX(9deg) rotateY(-22deg)" }
             : scrollProgress
               ? { rotateY: scrollRotateY, rotateX: scrollRotateX }
               : { rotateY: pointerTiltY, rotateX: pointerTiltX, rotateZ: 0 }
         }
       >
-        {/* Upper faceted WeAct Signal Orange anodized wedge block */}
+        {/* Upper solid faceted WeAct Signal Orange block */}
         <motion.div
           className="weact-prism-3d"
           style={
@@ -267,25 +232,23 @@ export function WeActPrism3D({
         >
           <PrismBox
             {...upperDims}
-            frontBg="linear-gradient(145deg, var(--accent-bright) 0%, var(--accent) 58%, var(--accent-deep) 100%)"
-            sideBg="linear-gradient(180deg, var(--accent) 0%, var(--accent-deep) 100%)"
-            topBg="linear-gradient(135deg, var(--accent-bright) 0%, var(--accent) 100%)"
+            frontBg="var(--accent)"
+            sideBg="var(--accent-deep)"
+            topBg="var(--accent-hover)"
             backBg="var(--accent-deep)"
-            borderColor="color-mix(in oklch, var(--accent-deep) 45%, var(--surface-elevated))"
-            glowShadow="0 18px 38px -16px color-mix(in oklch, var(--accent-deep) 35%, transparent)"
+            borderColor="color-mix(in oklch, var(--accent-deep) 50%, transparent)"
           />
         </motion.div>
 
-        {/* Lower architectural Brushed Graphite Charcoal pillar */}
+        {/* Lower solid matte WeAct Charcoal pillar */}
         <div className="weact-prism-3d">
           <PrismBox
             {...lowerDims}
-            frontBg="linear-gradient(160deg, var(--brand-charcoal) 0%, var(--foreground) 75%, var(--surface-dark) 100%)"
-            sideBg="linear-gradient(180deg, color-mix(in oklch, var(--accent) 22%, var(--brand-charcoal)) 0%, var(--foreground) 100%)"
-            topBg="linear-gradient(135deg, color-mix(in oklch, var(--accent) 36%, var(--brand-charcoal)) 0%, var(--foreground) 100%)"
-            backBg="var(--foreground)"
-            borderColor="color-mix(in oklch, var(--surface-elevated) 24%, var(--brand-charcoal))"
-            glowShadow="0 24px 44px -18px color-mix(in oklch, var(--foreground) 32%, transparent)"
+            frontBg="var(--brand-charcoal)"
+            sideBg="var(--foreground)"
+            topBg="color-mix(in oklch, var(--brand-charcoal) 85%, var(--surface-elevated))"
+            backBg="var(--surface-dark)"
+            borderColor="color-mix(in oklch, var(--surface-elevated) 16%, var(--brand-charcoal))"
           />
         </div>
       </motion.div>

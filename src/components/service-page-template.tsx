@@ -51,7 +51,7 @@ export function ServicePageTemplate({
   return (
     <>
       {/* 1. Daylight White Hero with Editorial Photography */}
-      <section className="border-b border-border bg-background weact-vignette">
+      <section className="border-b border-border bg-background">
         <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-5 py-12 sm:px-8 md:py-16 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center rounded-full border border-border-strong bg-surface-elevated px-3.5 py-1 text-sm font-medium text-accent-text">
@@ -269,8 +269,53 @@ export function ServicePageTemplate({
         </div>
       </section>
 
+      {/* Cross-links to WeAct's other PAN-India practices */}
+      <section className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-[1280px] px-5 py-10 sm:px-8">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
+                Explore WeAct Global&apos;s full PAN-India network
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                One empanelment covers physical verification, third-party audits, and onsite IT support.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              {defaultServiceValue !== "verification-kyc" ? (
+                <Link
+                  href="/verification-kyc"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  <span>Verification &amp; KYC</span>
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              ) : null}
+              {defaultServiceValue !== "merchant-onboarding" ? (
+                <Link
+                  href="/merchant-onboarding"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  <span>Merchant Onboarding</span>
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              ) : null}
+              {defaultServiceValue !== "field-it-support" ? (
+                <Link
+                  href="/field-it-support"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  <span>Field IT Support</span>
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 7 & 8. Enquiry form + WhatsApp + Call + Company Profile download */}
-      <section id="enquiry" className="scroll-mt-20 bg-surface">
+      <section id="enquiry" className="scroll-mt-20 bg-background">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-8 md:py-20">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
