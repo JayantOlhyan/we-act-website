@@ -1,13 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { IndiaMap } from "indiamap";
 import { CheckCircle2, Globe2, Languages, MapPin, ShieldCheck } from "lucide-react";
 import { APPROVED_PROOF_METRICS, INDIA_COVERAGE_ZONES } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
+const ZONE_STATE_CODES: Record<string, readonly string[]> = {
+  north: ["JK", "LA", "HP", "PB", "CH", "UT", "HR", "DL", "RJ", "UP"],
+  south: ["KA", "TN", "TG", "AP", "KL", "PY", "LD", "AN"],
+  east: ["WB", "BR", "JH", "OD", "AS", "SK", "AR", "NL", "MN", "MZ", "TR", "ML"],
+};
+
+interface HoveredRegion {
+  name?: string;
+  code?: string;
+  stateCode?: string;
+}
+
 export function IndiaCoverageConsole() {
   const [activeZoneIdx, setActiveZoneIdx] = useState(0);
-  const activeZone = INDIA_COVERAGE_ZONES[activeZoneIdx] ?? INDIA_COVERAGE_ZONES[0];
+  const [hoveredState, setHoveredState] = useState<string | null>(null);
+  const activeZone =
+    INDIA_COVERAGE_ZONES[activeZoneIdx] ?? INDIA_COVERAGE_ZONES[0];
+
+  const stateColors = useMemo(() => {
+    const colorMap: Record<string, string> = {};
+    const activeCodes = ZONE_STATE_CODES[activeZone.id] ?? [];
+
+    for (const code of activeCodes) {
+      colorMap[code] = "var(--accent)";
+    }
+
+    // Always distinguish New Delhi HQ subtly when North Zone is active
+    if (activeZone.id === "north") {
+      colorMap.DL = "var(--brand-charcoal)";
+    }
+
+    return colorMap;
+  }, [activeZone.id]);
+
+  const handleStateClick = (data: HoveredRegion | null) => {
+    const code = data?.stateCode || data?.code;
+    if (!code) return;
+
+    const matchedIdx = INDIA_COVERAGE_ZONES.findIndex((z) =>
+      (ZONE_STATE_CODES[z.id] ?? []).includes(code)
+    );
+    if (matchedIdx !== -1) {
+      setActiveZoneIdx(matchedIdx);
+    }
+  };
+
+  const handleStateHover = (data: HoveredRegion | null) => {
+    if (data?.name) {
+      setHoveredState(data.name);
+    } else {
+      setHoveredState(null);
+    }
+  };
 
   return (
     <section className="border-b border-border bg-surface">
@@ -22,7 +73,7 @@ export function IndiaCoverageConsole() {
               10,000+ PIN codes mapped across metros, Tier I, II &amp; III towns
             </h2>
             <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-              Select a regional operating zone to inspect hub cities, local language capabilities, and PIN-code field dispatch architecture.
+              Select a regional operating zone or click any state on the map to inspect hub cities, regional language capabilities, and field dispatch coverage.
             </p>
           </div>
 
@@ -44,7 +95,7 @@ export function IndiaCoverageConsole() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-          {/* Left: 4 Zone Selector Tabs */}
+          {/* Left: 3 Verified Zone Selector Tabs */}
           <div
             role="tablist"
             aria-label="PAN-India operating zones"
@@ -95,114 +146,53 @@ export function IndiaCoverageConsole() {
             </p>
           </div>
 
-          {/* Center: Architectural SVG India PIN-Grid Dispatch Visualizer */}
+          {/* Center: Accurate State-by-State Interactive SVG Map of India */}
           <div className="lg:col-span-4">
-            <div className="weact-card-elevated relative flex flex-col items-center justify-center rounded-xl p-6">
-              <div className="flex w-full items-center justify-between border-b border-border pb-3 text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">
-                  PIN-Code Dispatch Grid
+            <div className="weact-card-elevated relative flex flex-col items-center justify-center rounded-xl p-5 sm:p-6">
+              <div className="flex w-full items-center justify-between gap-2 border-b border-border pb-3 text-xs">
+                <span className="font-semibold text-foreground">
+                  {hoveredState ?? "India Field Network"}
                 </span>
-                <span className="font-mono text-accent-text">
+                <span className="font-mono font-medium text-accent-text">
                   {activeZone.zone}
                 </span>
               </div>
 
-              <svg
-                viewBox="0 0 340 360"
-                className="mt-4 h-[290px] w-full max-w-[300px]"
-                role="img"
-                aria-label={`Coverage schematic highlighting ${activeZone.zone}`}
+              <div
+                className="weact-india-map mt-4 flex w-full items-center justify-center"
+                onMouseLeave={() => setHoveredState(null)}
               >
-                {/* Architectural background coordinate grid */}
-                <defs>
-                  <pattern
-                    id="weact-pin-grid"
-                    width="20"
-                    height="20"
-                    patternUnits="userSpaceOnUse"
-                  >
-                    <path
-                      d="M 20 0 L 0 0 0 20"
-                      fill="none"
-                      stroke="var(--border)"
-                      strokeWidth="0.75"
-                    />
-                  </pattern>
-                </defs>
-                <rect width="340" height="360" fill="url(#weact-pin-grid)" rx="8" />
-
-                {/* Stylized geometric India continental polygon silhouette */}
-                <polygon
-                  points="135,28 168,34 182,58 175,86 210,115 245,120 296,112 310,136 276,162 252,174 238,205 198,248 184,302 158,342 136,332 122,282 98,236 86,192 64,174 74,145 104,132 114,92 118,54"
-                  fill="var(--surface)"
-                  stroke="var(--border-strong)"
-                  strokeWidth="1.5"
+                <IndiaMap
+                  zoom={1}
+                  width="100%"
+                  height="auto"
+                  mapColor="var(--border)"
+                  colors={stateColors}
+                  hoverScale={1}
+                  onClick={handleStateClick}
+                  onHover={handleStateHover}
+                  className="mx-auto w-full max-w-[300px]"
                 />
+              </div>
 
-                {/* Inter-zone dispatch network lines */}
-                {INDIA_COVERAGE_ZONES.flatMap((z) =>
-                  z.mapCoords.map((pt) => ({
-                    city: pt.city,
-                    cx: pt.cx,
-                    cy: pt.cy,
-                  }))
-                ).map((pt, i) => (
-                  <line
-                    key={`line-${pt.city}-${i}`}
-                    x1={145}
-                    y1={112}
-                    x2={pt.cx}
-                    y2={pt.cy}
-                    stroke="var(--border-strong)"
-                    strokeWidth="1"
-                    strokeDasharray="3 3"
-                  />
-                ))}
-
-                {/* All regional hubs (muted when not in active zone) */}
-                {INDIA_COVERAGE_ZONES.flatMap((z) =>
-                  z.mapCoords.map((pt) => ({ ...pt, zoneId: z.id }))
-                ).map((pt) => {
-                  const isSelected = pt.zoneId === activeZone.id;
-                  return (
-                    <g key={pt.city}>
-                      {isSelected ? (
-                        <circle
-                          cx={pt.cx}
-                          cy={pt.cy}
-                          r={12}
-                          fill="color-mix(in oklch, var(--accent) 22%, transparent)"
-                        />
-                      ) : null}
-                      <circle
-                        cx={pt.cx}
-                        cy={pt.cy}
-                        r={isSelected ? 5.5 : 3.5}
-                        fill={
-                          isSelected
-                            ? "var(--accent-deep)"
-                            : "var(--muted-foreground)"
-                        }
-                      />
-                      {isSelected ? (
-                        <text
-                          x={pt.cx + 9}
-                          y={pt.cy + 4}
-                          fontSize="10"
-                          fontWeight="600"
-                          fill="var(--foreground)"
-                        >
-                          {pt.city}
-                        </text>
-                      ) : null}
-                    </g>
-                  );
-                })}
-              </svg>
-
-              <div className="mt-3 flex w-full items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
-                <span>HQ: New Delhi 110015</span>
-                <span className="font-mono text-foreground">48-72 Hr SLA</span>
+              <div className="mt-4 flex w-full flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-[11px] text-muted-foreground">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="size-2.5 rounded-xs bg-accent"
+                      aria-hidden="true"
+                    />
+                    <span>{activeZone.zone}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="size-2.5 rounded-xs bg-border"
+                      aria-hidden="true"
+                    />
+                    <span>Other regions</span>
+                  </span>
+                </div>
+                <span className="font-mono text-foreground">HQ: New Delhi</span>
               </div>
             </div>
           </div>

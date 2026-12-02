@@ -313,12 +313,6 @@ export const INDIA_COVERAGE_ZONES = [
     tiers: "Metros, Tier I, Tier II, Tier III & semi-urban PIN clusters",
     languages: "Hindi, Punjabi, English & regional dialects",
     capabilities: "Full CPV, KYC visits, due diligence, merchant audits & onsite IT engineer dispatch",
-    mapCoords: [
-      { city: "New Delhi HQ", cx: 145, cy: 112 },
-      { city: "Chandigarh", cx: 138, cy: 88 },
-      { city: "Jaipur", cx: 122, cy: 134 },
-      { city: "Lucknow", cx: 184, cy: 132 },
-    ],
   },
   {
     id: "south",
@@ -327,12 +321,6 @@ export const INDIA_COVERAGE_ZONES = [
     tiers: "Metro commercial hubs, Tier I/II cities & semi-urban PIN codes",
     languages: "Kannada, Tamil, Telugu, Malayalam & English",
     capabilities: "Regional-language CPV/KYC executives, fintech merchant onboarding & enterprise IT support",
-    mapCoords: [
-      { city: "Hyderabad", cx: 162, cy: 232 },
-      { city: "Bengaluru", cx: 144, cy: 274 },
-      { city: "Chennai", cx: 184, cy: 290 },
-      { city: "Kochi", cx: 138, cy: 320 },
-    ],
   },
   {
     id: "east",
@@ -341,11 +329,5 @@ export const INDIA_COVERAGE_ZONES = [
     tiers: "Eastern commercial centres, industrial towns & last-mile semi-urban districts",
     languages: "Bengali, Odia, Assamese, Hindi & English",
     capabilities: "Last-mile address verification, insurance KYC, distributor audits & branch IT support",
-    mapCoords: [
-      { city: "Patna", cx: 218, cy: 145 },
-      { city: "Kolkata", cx: 244, cy: 184 },
-      { city: "Bhubaneswar", cx: 222, cy: 214 },
-      { city: "Guwahati", cx: 278, cy: 136 },
-    ],
   },
 ] as const;

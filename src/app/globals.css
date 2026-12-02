@@ -185,6 +185,19 @@
   backface-visibility: hidden;
 }
 
+/* Crisp state boundaries on the interactive India SVG map */
+.weact-india-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.weact-india-map svg path {
+  stroke: var(--surface-elevated);
+  stroke-width: 0.75;
+  transition: fill 240ms ease-out;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

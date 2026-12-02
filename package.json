@@ -14,6 +14,7 @@
     "@hookform/resolvers": "^5.0.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "indiamap": "^1.0.2",
     "lucide-react": "^0.511.0",
     "motion": "^12.12.1",
     "next": "^15.3.2",
