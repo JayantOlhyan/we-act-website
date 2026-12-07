@@ -9,6 +9,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.siteUrl),
+  alternates: {
+    canonical: "/",
+  },
   title: {
     default: "WeAct Global | PAN-India Verification, Due Diligence & Field Operations",
     template: "%s | WeAct Global",
@@ -22,6 +25,30 @@ export const metadata: Metadata = {
     title: "WeAct Global | PAN-India Verification, Due Diligence & Field Operations",
     description:
       "3,200+ trained field staff across 585+ cities and 10,000+ PIN codes. Geo-tagged CPV, KYC, merchant onboarding verification, third-party audits, and onsite IT support.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WeAct Global | PAN-India Verification, Due Diligence & Field Operations",
+    description:
+      "3,200+ trained field staff across 585+ cities and 10,000+ PIN codes. Geo-tagged CPV, KYC, merchant onboarding audits, and onsite IT support.",
+  },
+};
+
+const ORGANIZATION_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_CONFIG.brandName,
+  legalName: SITE_CONFIG.legalName,
+  url: SITE_CONFIG.siteUrl,
+  email: SITE_CONFIG.email,
+  telephone: "+91-98992-07285",
+  areaServed: "IN",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "1/51, Third Floor, WHS Kirti Nagar Industrial Area, Kirti Nagar Furniture Market",
+    addressLocality: "New Delhi",
+    postalCode: "110015",
+    addressCountry: "IN",
   },
 };
 
@@ -54,6 +81,10 @@ export default function RootLayout({
         <AttributionTracker />
         <SmoothScrollProvider />
         <AnalyticsScripts />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
+        />
         <SiteHeader />
         <main id="main-content">{children}</main>
         <SiteFooter />

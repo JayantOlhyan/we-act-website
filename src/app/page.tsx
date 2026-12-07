@@ -11,10 +11,12 @@ import {
   MapPin,
   ShieldCheck,
 } from "lucide-react";
+import { AnimatedMetric } from "@/components/animated-metric";
 import { RotatingHeroWord } from "@/components/rotating-hero-word";
 import { HomeScrollStory } from "@/components/home-scroll-story";
 import { IndiaCoverageConsole } from "@/components/india-coverage-console";
 import { EnquiryForm } from "@/components/enquiry-form";
+import { Reveal } from "@/components/reveal";
 import { CallLink, WhatsAppLink } from "@/components/tracked-contact-links";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -116,7 +118,7 @@ export default function HomePage() {
               {APPROVED_PROOF_METRICS.map((metric) => (
                 <div key={metric.label} className="border-l-2 border-accent pl-3">
                   <p className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
-                    {metric.value}
+                    <AnimatedMetric value={metric.value} />
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground leading-snug">
                     {metric.label}
@@ -133,8 +135,8 @@ export default function HomePage() {
               <div className="weact-card-elevated relative overflow-hidden rounded-2xl p-2.5">
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface">
                   <Image
-                    src="/images/field-verification.jpg"
-                    alt="WeAct Global trained field executive capturing geo-tagged verification proof on-site"
+                    src="/images/hero-field-ops.jpg"
+                    alt="WeAct Global trained field executive reviewing geo-tagged verification checklist on-site"
                     width={960}
                     height={720}
                     className="h-full w-full object-cover"
@@ -197,80 +199,84 @@ export default function HomePage() {
       {/* 2. Three Core Field Practices with Bespoke Editorial Photography */}
       <section className="border-b border-border bg-surface">
         <div className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 md:py-20">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-accent-text">
-                Core Service Capabilities
-              </p>
-              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                Three field practices under one ISO 9001:2015 framework
-              </h2>
+          <Reveal>
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <p className="text-sm font-semibold text-accent-text">
+                  Core Service Capabilities
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                  Three field practices under one ISO 9001:2015 framework
+                </h2>
+              </div>
+              <Link
+                href="/company-profile"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline underline-offset-4"
+              >
+                <FileText className="size-4" aria-hidden="true" />
+                <span>Download 5-page vendor empanelment PDF</span>
+              </Link>
             </div>
-            <Link
-              href="/company-profile"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline underline-offset-4"
-            >
-              <FileText className="size-4" aria-hidden="true" />
-              <span>Download 5-page vendor empanelment PDF</span>
-            </Link>
-          </div>
+          </Reveal>
 
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {CORE_PRACTICES.map((practice) => {
+            {CORE_PRACTICES.map((practice, idx) => {
               const Icon = practice.icon;
               return (
-                <article
-                  key={practice.href}
-                  className="weact-card-elevated flex flex-col justify-between overflow-hidden rounded-xl"
-                >
-                  <div>
-                    <div className="relative h-48 w-full overflow-hidden border-b border-border bg-surface">
-                      <Image
-                        src={practice.image}
-                        alt={practice.imageAlt}
-                        width={640}
-                        height={400}
-                        className="h-full w-full object-cover"
-                      />
-                      <span className="absolute left-3 top-3 rounded-sm border border-border bg-surface-elevated/95 px-2.5 py-1 text-xs font-medium text-foreground shadow-2xs">
-                        {practice.buyer}
-                      </span>
-                    </div>
-
-                    <div className="p-6">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-accent/30 bg-accent-subtle text-accent-text">
-                          <Icon className="size-4" aria-hidden="true" />
+                <Reveal key={practice.href} delay={idx * 0.08} className="flex">
+                  <article className="weact-card-elevated group flex w-full flex-col justify-between overflow-hidden rounded-xl hover:border-border-strong">
+                    <div>
+                      <div className="relative h-48 w-full overflow-hidden border-b border-border bg-surface">
+                        <Image
+                          src={practice.image}
+                          alt={practice.imageAlt}
+                          width={640}
+                          height={400}
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                        <span className="absolute left-3 top-3 rounded-sm border border-border bg-surface-elevated/95 px-2.5 py-1 text-xs font-medium text-foreground shadow-2xs">
+                          {practice.buyer}
                         </span>
-                        <h3 className="text-lg font-semibold text-foreground leading-snug">
-                          {practice.title}
-                        </h3>
                       </div>
 
-                      <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-                        {practice.bullets.map((bullet) => (
-                          <li key={bullet} className="flex items-start gap-2">
-                            <CheckCircle2
-                              className="mt-0.5 size-4 shrink-0 text-accent-text"
-                              aria-hidden="true"
-                            />
-                            <span>{bullet}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
+                      <div className="p-6">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-accent/30 bg-accent-subtle text-accent-text">
+                            <Icon className="size-4" aria-hidden="true" />
+                          </span>
+                          <h3 className="text-lg font-semibold text-foreground leading-snug">
+                            {practice.title}
+                          </h3>
+                        </div>
 
-                  <div className="border-t border-border bg-surface/50 px-6 py-4">
-                    <Link
-                      href={practice.href}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline underline-offset-4"
-                    >
-                      <span>{practice.cta}</span>
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
+                        <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+                          {practice.bullets.map((bullet) => (
+                            <li key={bullet} className="flex items-start gap-2">
+                              <CheckCircle2
+                                className="mt-0.5 size-4 shrink-0 text-accent-text"
+                                aria-hidden="true"
+                              />
+                              <span>{bullet}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-border bg-surface/50 px-6 py-4">
+                      <Link
+                        href={practice.href}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline underline-offset-4"
+                      >
+                        <span>{practice.cta}</span>
+                        <ArrowRight
+                          className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  </article>
+                </Reveal>
               );
             })}
           </div>
@@ -288,7 +294,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 md:py-20">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
             {/* Left: ISO 9001:2015 Security Controls */}
-            <div className="lg:col-span-7">
+            <Reveal className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 text-sm font-semibold text-accent-text">
                 <Lock className="size-4" aria-hidden="true" />
                 <span>Quality, data security &amp; compliance</span>
@@ -322,10 +328,10 @@ export default function HomePage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Reveal>
 
             {/* Right: Company at a Glance Table (from Page 1 of Company Profile PDF) */}
-            <div className="lg:col-span-5">
+            <Reveal delay={0.1} className="lg:col-span-5">
               <div className="inline-flex items-center gap-2 text-sm font-semibold text-accent-text">
                 <Building2 className="size-4" aria-hidden="true" />
                 <span>Corporate credentials</span>
@@ -363,7 +369,7 @@ export default function HomePage() {
                   </Link>
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -372,11 +378,11 @@ export default function HomePage() {
       <section id="enquiry" className="scroll-mt-20 bg-surface">
         <div className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 md:py-20">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
+            <Reveal className="lg:col-span-7">
               <EnquiryForm />
-            </div>
+            </Reveal>
 
-            <div className="flex flex-col gap-6 lg:col-span-5">
+            <Reveal delay={0.1} className="flex flex-col gap-6 lg:col-span-5">
               <div className="weact-card-elevated rounded-xl p-6">
                 <h2 className="font-display text-2xl font-semibold text-foreground">
                   Speak directly with the Director
@@ -416,7 +422,7 @@ export default function HomePage() {
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>

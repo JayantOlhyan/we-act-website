@@ -157,7 +157,7 @@ export const INDUSTRY_VERTICALS = [
     scope: "PAN-India physical KYC visits, document validation, and field claim/profile verification.",
     href: "/verification-kyc",
     cta: "Explore Insurance KYC",
-    image: "/images/field-verification.jpg",
+    image: "/images/insurance-kyc.jpg",
     imageCaption: "PAN-India policyholder KYC & document validation across Tier I-III towns",
     highlights: [
       {
@@ -214,7 +214,7 @@ export const INDUSTRY_VERTICALS = [
     scope: "Third-party audits, dealer and distributor authentication, mystery audits, and risk assessment visits.",
     href: "/merchant-onboarding",
     cta: "Explore Third-Party Audits",
-    image: "/images/merchant-audit.jpg",
+    image: "/images/dealer-audit.jpg",
     imageCaption: "Dealer authentication, stockist inspection, and mystery audit execution",
     highlights: [
       {

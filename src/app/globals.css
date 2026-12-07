@@ -193,9 +193,14 @@
 }
 
 .weact-india-map svg path {
+  cursor: pointer;
   stroke: var(--surface-elevated);
   stroke-width: 0.75;
-  transition: fill 240ms ease-out;
+  transition: fill 240ms ease-out, opacity 150ms ease-out;
+}
+
+.weact-india-map svg path:hover {
+  opacity: 0.85;
 }
 
 .tabular-nums {

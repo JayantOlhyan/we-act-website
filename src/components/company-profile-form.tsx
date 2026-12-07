@@ -149,7 +149,7 @@ export function CompanyProfileForm() {
           <a
             href={SITE_CONFIG.profilePdfPath}
             download="WeAct_Global_Company_Profile_Vendor_Empanelment.pdf"
-            className={buttonVariants({ variant: "accent", size: "lg" })}
+            className={`${buttonVariants({ variant: "accent", size: "lg" })} w-full sm:w-auto`}
           >
             <Download aria-hidden="true" />
             <span>Download Company Profile (PDF)</span>
@@ -158,6 +158,7 @@ export function CompanyProfileForm() {
             pageLabel="Company Profile Unlocked"
             variant="outline"
             size="lg"
+            className="w-full sm:w-auto"
             label="Discuss empanelment on WhatsApp"
           />
         </div>

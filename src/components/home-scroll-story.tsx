@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
@@ -203,7 +204,7 @@ export function HomeScrollStory() {
 
                   {/* Field-to-ERP Architecture Bar */}
                   <div className="mt-5 grid grid-cols-1 gap-2.5 rounded-lg border border-border bg-surface p-4 sm:grid-cols-3">
-                    <div className="flex items-center gap-3 rounded-md border border-border bg-surface-elevated p-3">
+                    <div className="flex items-center gap-3 rounded-md border border-border bg-surface-elevated p-3 transition-colors duration-200 hover:border-accent/60">
                       <Database className="size-5 shrink-0 text-accent-text" aria-hidden="true" />
                       <div>
                         <p className="text-xs font-semibold text-foreground">
@@ -214,7 +215,7 @@ export function HomeScrollStory() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 rounded-md border border-border bg-surface-elevated p-3">
+                    <div className="flex items-center gap-3 rounded-md border border-border bg-surface-elevated p-3 transition-colors duration-200 hover:border-accent/60">
                       <ArrowLeftRight className="size-5 shrink-0 text-accent-text" aria-hidden="true" />
                       <div>
                         <p className="text-xs font-semibold text-foreground">
@@ -225,7 +226,7 @@ export function HomeScrollStory() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 rounded-md border border-border bg-surface-elevated p-3">
+                    <div className="flex items-center gap-3 rounded-md border border-border bg-surface-elevated p-3 transition-colors duration-200 hover:border-accent/60">
                       <Smartphone className="size-5 shrink-0 text-accent-text" aria-hidden="true" />
                       <div>
                         <p className="text-xs font-semibold text-foreground">
@@ -342,63 +343,74 @@ export function HomeScrollStory() {
                     aria-labelledby={`sector-tab-${activeSector.id}`}
                     className="weact-card-elevated overflow-hidden rounded-xl md:col-span-7"
                   >
-                    <div className="relative h-52 w-full overflow-hidden border-b border-border bg-surface">
-                      <Image
-                        src={activeSector.image}
-                        alt={activeSector.sector}
-                        width={720}
-                        height={420}
-                        className="h-full w-full object-cover"
-                      />
-                      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-md border border-border bg-surface-elevated/95 px-3.5 py-2 text-xs shadow-sm">
-                        <span className="font-medium text-foreground">
-                          {activeSector.imageCaption}
-                        </span>
-                        <span className="shrink-0 rounded-xs bg-accent-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-text">
-                          Geo-Tagged
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-6">
-                      <p className="text-sm leading-relaxed text-muted-foreground">
-                        {activeSector.scope}
-                      </p>
-
-                      <div className="mt-5 space-y-4">
-                        {activeSector.highlights.map((highlight) => (
-                          <div
-                            key={highlight.title}
-                            className="flex items-start gap-3.5"
-                          >
-                            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-accent/35 bg-accent-subtle text-accent-text">
-                              <SectorIcon className="size-4" aria-hidden="true" />
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.div
+                        key={activeSector.id}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                        transition={{ duration: 0.22, ease: "easeOut" }}
+                        className="group"
+                      >
+                        <div className="relative h-52 w-full overflow-hidden border-b border-border bg-surface">
+                          <Image
+                            src={activeSector.image}
+                            alt={activeSector.sector}
+                            width={720}
+                            height={420}
+                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                          />
+                          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-md border border-border bg-surface-elevated/95 px-3.5 py-2 text-xs shadow-sm">
+                            <span className="font-medium text-foreground">
+                              {activeSector.imageCaption}
                             </span>
-                            <div>
-                              <h3 className="text-base font-semibold text-foreground">
-                                {highlight.title}
-                              </h3>
-                              <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-                                {highlight.summary}
-                              </p>
-                            </div>
+                            <span className="shrink-0 rounded-xs bg-accent-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-text">
+                              Geo-Tagged
+                            </span>
                           </div>
-                        ))}
-                      </div>
+                        </div>
 
-                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                        <Link
-                          href={activeSector.href}
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline underline-offset-4"
-                        >
-                          <span>{activeSector.cta}</span>
-                          <ArrowRight className="size-4" aria-hidden="true" />
-                        </Link>
-                        <span className="text-xs text-muted-foreground">
-                          NDA references available
-                        </span>
-                      </div>
-                    </div>
+                        <div className="p-6">
+                          <p className="text-sm leading-relaxed text-muted-foreground">
+                            {activeSector.scope}
+                          </p>
+
+                          <div className="mt-5 space-y-4">
+                            {activeSector.highlights.map((highlight) => (
+                              <div
+                                key={highlight.title}
+                                className="flex items-start gap-3.5"
+                              >
+                                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-accent/35 bg-accent-subtle text-accent-text">
+                                  <SectorIcon className="size-4" aria-hidden="true" />
+                                </span>
+                                <div>
+                                  <h3 className="text-base font-semibold text-foreground">
+                                    {highlight.title}
+                                  </h3>
+                                  <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+                                    {highlight.summary}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                            <Link
+                              href={activeSector.href}
+                              className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline underline-offset-4"
+                            >
+                              <span>{activeSector.cta}</span>
+                              <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                            </Link>
+                            <span className="text-xs text-muted-foreground">
+                              NDA references available
+                            </span>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </AnimatePresence>
                   </div>
                 </div>
               </div>
@@ -456,70 +468,107 @@ export function HomeScrollStory() {
                     aria-labelledby={`lifecycle-tab-${activeStage.id}`}
                     className="weact-card-elevated rounded-xl p-6 md:col-span-7"
                   >
-                    <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
-                      <span className="text-xs font-semibold text-accent-text">
-                        Field Delivery Protocol
-                      </span>
-                      <span className="rounded-xs bg-accent-subtle px-2 py-0.5 font-mono text-xs font-medium text-accent-text">
-                        ISO 9001:2015
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 text-xl font-semibold text-foreground">
-                      {activeStage.label}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                      {activeStage.summary}
-                    </p>
-
-                    <div className="mt-5 rounded-lg border border-border bg-surface p-4">
-                      <p className="text-xs font-semibold text-foreground">
-                        On-ground verification checkpoints
-                      </p>
-                      <ul className="mt-2.5 space-y-2">
-                        {activeStage.checkpoints.map((cp) => (
-                          <li
-                            key={cp}
-                            className="flex items-center gap-2 text-xs text-foreground"
-                          >
-                            <CheckCircle2
-                              className="size-3.5 shrink-0 text-accent-text"
-                              aria-hidden="true"
-                            />
-                            <span>{cp}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <dl className="mt-5 space-y-3 border-t border-border pt-4 text-sm">
-                      <div>
-                        <dt className="font-medium text-foreground">
-                          Evidence package returned
-                        </dt>
-                        <dd className="text-muted-foreground">
-                          {activeStage.evidence}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="font-medium text-foreground">
-                          Delivery governance
-                        </dt>
-                        <dd className="text-muted-foreground">
-                          {activeStage.sla}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    <div className="mt-5 border-t border-border pt-4">
-                      <Link
-                        href={activeStage.href}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline underline-offset-4"
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.div
+                        key={activeStage.id}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                        transition={{ duration: 0.22, ease: "easeOut" }}
                       >
-                        <span>Explore workflow</span>
-                        <ArrowRight className="size-4" aria-hidden="true" />
-                      </Link>
-                    </div>
+                        <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+                          <span className="text-xs font-semibold text-accent-text">
+                            Field Delivery Protocol
+                          </span>
+                          <span className="rounded-xs bg-accent-subtle px-2 py-0.5 font-mono text-xs font-medium text-accent-text">
+                            ISO 9001:2015
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 text-xl font-semibold text-foreground">
+                          {activeStage.label}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                          {activeStage.summary}
+                        </p>
+
+                        <div className="mt-5 rounded-lg border border-border bg-surface p-4">
+                          <p className="text-xs font-semibold text-foreground">
+                            On-ground verification checkpoints
+                          </p>
+                          <ul className="mt-2.5 space-y-2">
+                            {activeStage.checkpoints.map((cp) => (
+                              <li
+                                key={cp}
+                                className="flex items-center gap-2 text-xs text-foreground"
+                              >
+                                <CheckCircle2
+                                  className="size-3.5 shrink-0 text-accent-text"
+                                  aria-hidden="true"
+                                />
+                                <span>{cp}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-lg border border-border bg-surface-elevated p-3.5 text-xs">
+                          <div>
+                            <p className="text-muted-foreground">Capture protocol</p>
+                            <p className="mt-0.5 font-mono font-medium text-foreground">
+                              Geo-tagged mobile app
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground">Consent record</p>
+                            <p className="mt-0.5 font-mono font-medium text-foreground">
+                              DPDP Act 2023 logged
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground">Report channel</p>
+                            <p className="mt-0.5 font-mono font-medium text-foreground">
+                              End-to-end encrypted
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground">Quality framework</p>
+                            <p className="mt-0.5 font-mono font-medium text-foreground">
+                              ISO 9001:2015
+                            </p>
+                          </div>
+                        </div>
+
+                        <dl className="mt-5 space-y-3 border-t border-border pt-4 text-sm">
+                          <div>
+                            <dt className="font-medium text-foreground">
+                              Evidence package returned
+                            </dt>
+                            <dd className="text-muted-foreground">
+                              {activeStage.evidence}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="font-medium text-foreground">
+                              Delivery governance
+                            </dt>
+                            <dd className="text-muted-foreground">
+                              {activeStage.sla}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        <div className="mt-5 border-t border-border pt-4">
+                          <Link
+                            href={activeStage.href}
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline underline-offset-4"
+                          >
+                            <span>Explore workflow</span>
+                            <ArrowRight className="size-4" aria-hidden="true" />
+                          </Link>
+                        </div>
+                      </motion.div>
+                    </AnimatePresence>
                   </div>
                 </div>
               </div>

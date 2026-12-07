@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { IndiaMap } from "indiamap";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CheckCircle2, Globe2, Languages, MapPin, ShieldCheck } from "lucide-react";
+import { AnimatedMetric } from "@/components/animated-metric";
 import { APPROVED_PROOF_METRICS, INDIA_COVERAGE_ZONES } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +21,7 @@ interface HoveredRegion {
 }
 
 export function IndiaCoverageConsole() {
+  const prefersReducedMotion = useReducedMotion();
   const [activeZoneIdx, setActiveZoneIdx] = useState(0);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const activeZone =
@@ -84,7 +87,7 @@ export function IndiaCoverageConsole() {
                 className="rounded-md border border-border bg-surface-elevated px-3.5 py-2.5"
               >
                 <p className="font-mono text-lg font-semibold text-foreground tabular-nums">
-                  {metric.value}
+                  <AnimatedMetric value={metric.value} />
                 </p>
                 <p className="text-xs text-muted-foreground leading-tight">
                   {metric.label}
@@ -204,55 +207,65 @@ export function IndiaCoverageConsole() {
             aria-labelledby={`zone-tab-${activeZone.id}`}
             className="weact-card-elevated rounded-xl p-6 lg:col-span-4"
           >
-            <div className="inline-flex items-center gap-2 rounded-sm bg-accent-subtle px-2.5 py-1 text-xs font-semibold text-accent-text">
-              <Globe2 className="size-3.5" aria-hidden="true" />
-              <span>Regional Dispatch Specification</span>
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeZone.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+              >
+                <div className="inline-flex items-center gap-2 rounded-sm bg-accent-subtle px-2.5 py-1 text-xs font-semibold text-accent-text">
+                  <Globe2 className="size-3.5" aria-hidden="true" />
+                  <span>Regional Dispatch Specification</span>
+                </div>
 
-            <h3 className="mt-3 font-display text-2xl font-semibold text-foreground">
-              {activeZone.zone}
-            </h3>
+                <h3 className="mt-3 font-display text-2xl font-semibold text-foreground">
+                  {activeZone.zone}
+                </h3>
 
-            <dl className="mt-5 space-y-4 text-sm">
-              <div className="border-b border-border pb-3.5">
-                <dt className="font-medium text-foreground">
-                  Key dispatch hubs &amp; clusters
-                </dt>
-                <dd className="mt-1 text-muted-foreground">
-                  {activeZone.hubs}
-                </dd>
-              </div>
+                <dl className="mt-5 space-y-4 text-sm">
+                  <div className="border-b border-border pb-3.5">
+                    <dt className="font-medium text-foreground">
+                      Key dispatch hubs &amp; clusters
+                    </dt>
+                    <dd className="mt-1 text-muted-foreground">
+                      {activeZone.hubs}
+                    </dd>
+                  </div>
 
-              <div className="border-b border-border pb-3.5">
-                <dt className="flex items-center gap-1.5 font-medium text-foreground">
-                  <Languages className="size-4 text-accent-text" aria-hidden="true" />
-                  <span>On-ground language fluency</span>
-                </dt>
-                <dd className="mt-1 text-muted-foreground">
-                  {activeZone.languages}
-                </dd>
-              </div>
+                  <div className="border-b border-border pb-3.5">
+                    <dt className="flex items-center gap-1.5 font-medium text-foreground">
+                      <Languages className="size-4 text-accent-text" aria-hidden="true" />
+                      <span>On-ground language fluency</span>
+                    </dt>
+                    <dd className="mt-1 text-muted-foreground">
+                      {activeZone.languages}
+                    </dd>
+                  </div>
 
-              <div className="border-b border-border pb-3.5">
-                <dt className="flex items-center gap-1.5 font-medium text-foreground">
-                  <CheckCircle2 className="size-4 text-accent-text" aria-hidden="true" />
-                  <span>Location tier reach</span>
-                </dt>
-                <dd className="mt-1 text-muted-foreground">
-                  {activeZone.tiers}
-                </dd>
-              </div>
+                  <div className="border-b border-border pb-3.5">
+                    <dt className="flex items-center gap-1.5 font-medium text-foreground">
+                      <CheckCircle2 className="size-4 text-accent-text" aria-hidden="true" />
+                      <span>Location tier reach</span>
+                    </dt>
+                    <dd className="mt-1 text-muted-foreground">
+                      {activeZone.tiers}
+                    </dd>
+                  </div>
 
-              <div>
-                <dt className="flex items-center gap-1.5 font-medium text-foreground">
-                  <ShieldCheck className="size-4 text-accent-text" aria-hidden="true" />
-                  <span>Active field capabilities</span>
-                </dt>
-                <dd className="mt-1 text-muted-foreground">
-                  {activeZone.capabilities}
-                </dd>
-              </div>
-            </dl>
+                  <div>
+                    <dt className="flex items-center gap-1.5 font-medium text-foreground">
+                      <ShieldCheck className="size-4 text-accent-text" aria-hidden="true" />
+                      <span>Active field capabilities</span>
+                    </dt>
+                    <dd className="mt-1 text-muted-foreground">
+                      {activeZone.capabilities}
+                    </dd>
+                  </div>
+                </dl>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>

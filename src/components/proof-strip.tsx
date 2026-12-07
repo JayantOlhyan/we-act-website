@@ -1,4 +1,5 @@
 import { ShieldCheck } from "lucide-react";
+import { AnimatedMetric } from "@/components/animated-metric";
 import { APPROVED_PROOF_METRICS, SITE_CONFIG } from "@/lib/site-config";
 
 export function ProofStrip() {
@@ -15,7 +16,7 @@ export function ProofStrip() {
               className="min-w-0 border-l-2 border-accent pl-4"
             >
               <p className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-3xl">
-                {metric.value}
+                <AnimatedMetric value={metric.value} />
               </p>
               <p className="mt-1 text-sm text-muted-foreground leading-snug">
                 {metric.label}
