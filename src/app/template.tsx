@@ -2,18 +2,25 @@
 
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-
-const AIRY_EASE = [0.22, 1, 0.36, 1] as const;
+import { fade, spring } from "@/lib/motion";
 
 /**
- * Slow, light, immersive B2B page transition (remounts on every App Router route change).
- * Keeps navigation calm and unhurried so enterprise buyers have room to absorb each page.
+ * Fast, light B2B page transition (remounts on every App Router route change).
+ * Settles within 320ms so enterprise buyers never wait on navigation.
  */
 export default function Template({ children }: { children: ReactNode }) {
   const prefersReducedMotion = useReducedMotion();
 
   if (prefersReducedMotion) {
-    return <>{children}</>;
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={fade}
+      >
+        {children}
+      </motion.div>
+    );
   }
 
   return (
@@ -23,24 +30,15 @@ export default function Template({ children }: { children: ReactNode }) {
         aria-hidden="true"
         initial={{ scaleX: 0, opacity: 0.9 }}
         animate={{ scaleX: 1, opacity: 0 }}
-        transition={{ duration: 0.9, ease: AIRY_EASE }}
+        transition={{ duration: 0.35, ease: [0.2, 0, 0, 1] }}
         className="pointer-events-none fixed left-0 right-0 top-[72px] z-30 h-[2px] origin-left bg-accent"
       />
 
-      {/* Light alabaster breathing veil that lifts softly on arrival */}
+      {/* Incoming page content settles cleanly */}
       <motion.div
-        aria-hidden="true"
-        initial={{ opacity: 0.65 }}
-        animate={{ opacity: 0 }}
-        transition={{ duration: 0.72, ease: AIRY_EASE }}
-        className="pointer-events-none fixed inset-0 z-20 bg-background"
-      />
-
-      {/* Incoming page content glides up gently and settles */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.78, ease: AIRY_EASE }}
+        transition={spring.smooth}
       >
         {children}
       </motion.div>

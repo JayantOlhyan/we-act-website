@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -12,10 +13,12 @@ import {
   FileText,
   Loader2,
 } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { WhatsAppLink } from "@/components/tracked-contact-links";
+import { fade, spring } from "@/lib/motion";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { getFirstTouchAttribution } from "@/lib/attribution";
 import { trackEvent } from "@/lib/analytics";
@@ -27,6 +30,7 @@ import {
 
 export function CompanyProfileForm() {
   const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
   const [unlocked, setUnlocked] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -127,58 +131,71 @@ export function CompanyProfileForm() {
     }
   };
 
-  if (unlocked) {
-    return (
-      <div className="weact-card-elevated rounded-xl border-success/40 p-6 sm:p-8">
-        <div className="flex items-start gap-3">
-          <CheckCircle2
-            className="mt-0.5 size-6 shrink-0 text-success"
-            aria-hidden="true"
-          />
-          <div>
-            <h2 className="font-display text-2xl font-semibold text-foreground">
-              Company profile ready to download
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Thank you. Your vendor empanelment copy of the WeAct Global Company Profile (PDF) is unlocked below.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <a
-            href={SITE_CONFIG.profilePdfPath}
-            download="WeAct_Global_Company_Profile_Vendor_Empanelment.pdf"
-            className={`${buttonVariants({ variant: "accent", size: "lg" })} w-full sm:w-auto`}
-          >
-            <Download aria-hidden="true" />
-            <span>Download Company Profile (PDF)</span>
-          </a>
-          <WhatsAppLink
-            pageLabel="Company Profile Unlocked"
-            variant="outline"
-            size="lg"
-            className="w-full sm:w-auto"
-            label="Discuss empanelment on WhatsApp"
-          />
-        </div>
-
-        <p className="mt-4 text-xs text-muted-foreground">
-          Need additional vendor onboarding documents (ISO 9001:2015 certificate, GST certificate, or NDA draft)? Email{" "}
-          <a
-            href={`mailto:${SITE_CONFIG.email}`}
-            className="font-medium text-accent-text underline underline-offset-4"
-          >
-            {SITE_CONFIG.email}
-          </a>
-          .
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="weact-card-elevated rounded-xl p-6 sm:p-8">
+    <div className="relative overflow-hidden rounded-xl">
+      <AnimatePresence mode="popLayout" initial={false}>
+        {unlocked ? (
+          <motion.div
+            key="unlocked"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -14 }}
+            transition={prefersReducedMotion ? fade : spring.smooth}
+            className="weact-card-elevated rounded-xl border-success/40 p-6 sm:p-8"
+          >
+            <div className="flex items-start gap-3">
+              <CheckCircle2
+                className="mt-0.5 size-6 shrink-0 text-success"
+                aria-hidden="true"
+              />
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-foreground">
+                  Company profile ready to download
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Thank you. Your vendor empanelment copy of the WeAct Global Company Profile (PDF) is unlocked below.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <a
+                href={SITE_CONFIG.profilePdfPath}
+                download="WeAct_Global_Company_Profile_Vendor_Empanelment.pdf"
+                className={`${buttonVariants({ variant: "accent", size: "lg" })} w-full sm:w-auto`}
+              >
+                <Download aria-hidden="true" />
+                <span>Download Company Profile (PDF)</span>
+              </a>
+              <WhatsAppLink
+                pageLabel="Company Profile Unlocked"
+                variant="outline"
+                size="lg"
+                className="w-full sm:w-auto"
+                label="Discuss empanelment on WhatsApp"
+              />
+            </div>
+
+            <p className="mt-4 text-xs text-muted-foreground">
+              Need additional vendor onboarding documents (ISO 9001:2015 certificate, GST certificate, or NDA draft)? Email{" "}
+              <a
+                href={`mailto:${SITE_CONFIG.email}`}
+                className="font-medium text-accent-text underline underline-offset-4"
+              >
+                {SITE_CONFIG.email}
+              </a>
+              .
+            </p>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="locked-form"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -14 }}
+            transition={prefersReducedMotion ? fade : spring.smooth}
+            className="weact-card-elevated rounded-xl p-6 sm:p-8"
+          >
       <div className="flex items-center gap-2.5 text-sm font-medium text-accent-text">
         <FileText className="size-4" aria-hidden="true" />
         <span>Vendor empanelment PDF (5 pages)</span>
@@ -322,19 +339,41 @@ export function CompanyProfileForm() {
           disabled={isSubmitting}
           className="w-full sm:w-auto"
         >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="animate-spin" aria-hidden="true" />
-              <span>Unlocking PDF...</span>
-            </>
-          ) : (
-            <>
-              <Download aria-hidden="true" />
-              <span>Unlock company profile PDF</span>
-            </>
-          )}
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={isSubmitting ? "unlocking" : "idle"}
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.92, filter: "blur(2px)" }
+              }
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.92, filter: "blur(2px)" }
+              }
+              transition={prefersReducedMotion ? fade : spring.snappy}
+              className="inline-flex items-center gap-2"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                  <span>Unlocking PDF...</span>
+                </>
+              ) : (
+                <>
+                  <Download aria-hidden="true" />
+                  <span>Unlock company profile PDF</span>
+                </>
+              )}
+            </motion.span>
+          </AnimatePresence>
         </Button>
       </form>
+    </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

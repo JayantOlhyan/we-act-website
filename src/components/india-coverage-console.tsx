@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CheckCircle2, Globe2, Languages, MapPin, ShieldCheck } from "lucide-react";
 import { AnimatedMetric } from "@/components/animated-metric";
 import { APPROVED_PROOF_METRICS, INDIA_COVERAGE_ZONES } from "@/lib/site-config";
+import { fade, spring, verticalSlideVariants } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const ZONE_STATE_CODES: Record<string, readonly string[]> = {
@@ -22,10 +23,14 @@ interface HoveredRegion {
 
 export function IndiaCoverageConsole() {
   const prefersReducedMotion = useReducedMotion();
-  const [activeZoneIdx, setActiveZoneIdx] = useState(0);
+  const [[activeZoneIdx, zoneDirection], setZoneState] = useState<[number, number]>([0, 1]);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const activeZone =
     INDIA_COVERAGE_ZONES[activeZoneIdx] ?? INDIA_COVERAGE_ZONES[0];
+
+  const selectZone = (nextIdx: number) => {
+    setZoneState(([prevIdx]) => [nextIdx, nextIdx >= prevIdx ? 1 : -1]);
+  };
 
   const stateColors = useMemo(() => {
     const colorMap: Record<string, string> = {};
@@ -51,7 +56,7 @@ export function IndiaCoverageConsole() {
       (ZONE_STATE_CODES[z.id] ?? []).includes(code)
     );
     if (matchedIdx !== -1) {
-      setActiveZoneIdx(matchedIdx);
+      selectZone(matchedIdx);
     }
   };
 
@@ -114,25 +119,34 @@ export function IndiaCoverageConsole() {
                   aria-selected={isActive}
                   aria-controls={`zone-panel-${item.id}`}
                   id={`zone-tab-${item.id}`}
-                  onClick={() => setActiveZoneIdx(idx)}
+                  onClick={() => selectZone(idx)}
                   className={cn(
-                    "w-full rounded-md px-5 py-4 text-left transition-colors duration-150 cursor-pointer",
+                    "relative w-full rounded-md px-5 py-4 text-left transition-colors duration-150 cursor-pointer",
                     isActive
-                      ? "weact-tab-active text-foreground"
+                      ? "text-foreground"
                       : "border border-border bg-surface-elevated/60 text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-base font-semibold text-foreground">
-                      {item.zone}
-                    </span>
-                    <span className="text-xs font-medium text-accent-text">
-                      {isActive ? "Selected" : "View"}
-                    </span>
+                  {isActive ? (
+                    <motion.span
+                      layoutId="tab-indicator-zone"
+                      transition={spring.smooth}
+                      className="weact-tab-active pointer-events-none absolute inset-0 rounded-md"
+                    />
+                  ) : null}
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-base font-semibold text-foreground">
+                        {item.zone}
+                      </span>
+                      <span className="text-xs font-medium text-accent-text">
+                        {isActive ? "Selected" : "View"}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground line-clamp-1">
+                      {item.hubs}
+                    </p>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground line-clamp-1">
-                    {item.hubs}
-                  </p>
                 </button>
               );
             })}
@@ -205,15 +219,17 @@ export function IndiaCoverageConsole() {
             role="tabpanel"
             id={`zone-panel-${activeZone.id}`}
             aria-labelledby={`zone-tab-${activeZone.id}`}
-            className="weact-card-elevated rounded-xl p-6 lg:col-span-4"
+            className="weact-card-elevated relative overflow-hidden rounded-xl p-6 lg:col-span-4"
           >
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence mode="popLayout" custom={zoneDirection} initial={false}>
               <motion.div
                 key={activeZone.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
+                custom={zoneDirection}
+                variants={prefersReducedMotion ? undefined : verticalSlideVariants}
+                initial={prefersReducedMotion ? { opacity: 0 } : "enter"}
+                animate={prefersReducedMotion ? { opacity: 1 } : "center"}
+                exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
+                transition={prefersReducedMotion ? fade : spring.gentle}
               >
                 <div className="inline-flex items-center gap-2 rounded-sm bg-accent-subtle px-2.5 py-1 text-xs font-semibold text-accent-text">
                   <Globe2 className="size-3.5" aria-hidden="true" />

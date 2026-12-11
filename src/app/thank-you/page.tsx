@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, FileText } from "lucide-react";
 import { CallLink, WhatsAppLink } from "@/components/tracked-contact-links";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { SERVICE_OPTIONS, SITE_CONFIG } from "@/lib/site-config";
 
 export const metadata: Metadata = {

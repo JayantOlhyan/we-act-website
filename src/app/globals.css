@@ -161,7 +161,7 @@
   background-color: var(--surface-elevated);
   border: 1px solid var(--border);
   box-shadow: 0 4px 18px -10px color-mix(in oklch, var(--foreground) 7%, transparent);
-  transition: border-color 450ms ease-out, box-shadow 450ms ease-out;
+  transition: border-color 250ms ease-out, box-shadow 250ms ease-out;
 }
 
 /* Calm arrival highlight after smooth full-page glide to #enquiry */

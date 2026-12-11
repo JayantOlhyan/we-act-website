@@ -25,8 +25,9 @@ import {
   Smartphone,
 } from "lucide-react";
 import { WeActPrism3D } from "@/components/weact-prism-3d";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { CallLink, WhatsAppLink } from "@/components/tracked-contact-links";
+import { fade, spring, verticalSlideVariants } from "@/lib/motion";
 import {
   EPLATFORM_CAPABILITIES,
   INDUSTRY_VERTICALS,
@@ -48,8 +49,16 @@ export function HomeScrollStory() {
   const trackRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
-  const [activeSectorIndex, setActiveSectorIndex] = useState(0);
-  const [activeStageIndex, setActiveStageIndex] = useState(0);
+  const [[activeSectorIndex, sectorDirection], setSectorState] = useState<[number, number]>([0, 1]);
+  const [[activeStageIndex, stageDirection], setStageState] = useState<[number, number]>([0, 1]);
+
+  const selectSector = (nextIdx: number) => {
+    setSectorState(([prevIdx]) => [nextIdx, nextIdx >= prevIdx ? 1 : -1]);
+  };
+
+  const selectStage = (nextIdx: number) => {
+    setStageState(([prevIdx]) => [nextIdx, nextIdx >= prevIdx ? 1 : -1]);
+  };
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
@@ -322,15 +331,22 @@ export function HomeScrollStory() {
                           aria-selected={isActive}
                           aria-controls={`sector-panel-${item.id}`}
                           id={`sector-tab-${item.id}`}
-                          onClick={() => setActiveSectorIndex(idx)}
+                          onClick={() => selectSector(idx)}
                           className={cn(
-                            "w-full rounded-md px-4 py-3.5 text-left text-base transition-colors duration-150 cursor-pointer",
+                            "relative w-full rounded-md px-4 py-3.5 text-left text-base transition-colors duration-150 cursor-pointer",
                             isActive
-                              ? "weact-tab-active font-semibold text-foreground"
+                              ? "font-semibold text-foreground"
                               : "border border-border/70 bg-surface/60 text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
                           )}
                         >
-                          {item.sector}
+                          {isActive ? (
+                            <motion.span
+                              layoutId="tab-indicator-sector"
+                              transition={spring.smooth}
+                              className="weact-tab-active pointer-events-none absolute inset-0 rounded-md"
+                            />
+                          ) : null}
+                          <span className="relative z-10">{item.sector}</span>
                         </button>
                       );
                     })}
@@ -341,15 +357,17 @@ export function HomeScrollStory() {
                     role="tabpanel"
                     id={`sector-panel-${activeSector.id}`}
                     aria-labelledby={`sector-tab-${activeSector.id}`}
-                    className="weact-card-elevated overflow-hidden rounded-xl md:col-span-7"
+                    className="weact-card-elevated relative overflow-hidden rounded-xl md:col-span-7"
                   >
-                    <AnimatePresence mode="wait" initial={false}>
+                    <AnimatePresence mode="popLayout" custom={sectorDirection} initial={false}>
                       <motion.div
                         key={activeSector.id}
-                        initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                        transition={{ duration: 0.22, ease: "easeOut" }}
+                        custom={sectorDirection}
+                        variants={prefersReducedMotion ? undefined : verticalSlideVariants}
+                        initial={prefersReducedMotion ? { opacity: 0 } : "enter"}
+                        animate={prefersReducedMotion ? { opacity: 1 } : "center"}
+                        exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
+                        transition={prefersReducedMotion ? fade : spring.gentle}
                         className="group"
                       >
                         <div className="relative h-52 w-full overflow-hidden border-b border-border bg-surface">
@@ -358,7 +376,7 @@ export function HomeScrollStory() {
                             alt={activeSector.sector}
                             width={720}
                             height={420}
-                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                            className="h-full w-full object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.02]"
                           />
                           <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-md border border-border bg-surface-elevated/95 px-3.5 py-2 text-xs shadow-sm">
                             <span className="font-medium text-foreground">
@@ -447,15 +465,22 @@ export function HomeScrollStory() {
                           aria-selected={isActive}
                           aria-controls={`lifecycle-panel-${stage.id}`}
                           id={`lifecycle-tab-${stage.id}`}
-                          onClick={() => setActiveStageIndex(idx)}
+                          onClick={() => selectStage(idx)}
                           className={cn(
-                            "w-full rounded-md px-4 py-3 text-left text-base transition-colors duration-150 cursor-pointer",
+                            "relative w-full rounded-md px-4 py-3 text-left text-base transition-colors duration-150 cursor-pointer",
                             isActive
-                              ? "weact-tab-active font-semibold text-foreground"
+                              ? "font-semibold text-foreground"
                               : "border border-border/70 bg-surface-elevated/60 text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
                           )}
                         >
-                          {stage.label}
+                          {isActive ? (
+                            <motion.span
+                              layoutId="tab-indicator-lifecycle"
+                              transition={spring.smooth}
+                              className="weact-tab-active pointer-events-none absolute inset-0 rounded-md"
+                            />
+                          ) : null}
+                          <span className="relative z-10">{stage.label}</span>
                         </button>
                       );
                     })}
@@ -466,15 +491,17 @@ export function HomeScrollStory() {
                     role="tabpanel"
                     id={`lifecycle-panel-${activeStage.id}`}
                     aria-labelledby={`lifecycle-tab-${activeStage.id}`}
-                    className="weact-card-elevated rounded-xl p-6 md:col-span-7"
+                    className="weact-card-elevated relative overflow-hidden rounded-xl p-6 md:col-span-7"
                   >
-                    <AnimatePresence mode="wait" initial={false}>
+                    <AnimatePresence mode="popLayout" custom={stageDirection} initial={false}>
                       <motion.div
                         key={activeStage.id}
-                        initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                        transition={{ duration: 0.22, ease: "easeOut" }}
+                        custom={stageDirection}
+                        variants={prefersReducedMotion ? undefined : verticalSlideVariants}
+                        initial={prefersReducedMotion ? { opacity: 0 } : "enter"}
+                        animate={prefersReducedMotion ? { opacity: 1 } : "center"}
+                        exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
+                        transition={prefersReducedMotion ? fade : spring.gentle}
                       >
                         <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
                           <span className="text-xs font-semibold text-accent-text">

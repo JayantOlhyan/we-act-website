@@ -5,7 +5,7 @@ import { ProofStrip } from "@/components/proof-strip";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { CallLink, WhatsAppLink } from "@/components/tracked-contact-links";
 import { Reveal } from "@/components/reveal";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import {
   EPLATFORM_CAPABILITIES,
   SECURITY_CONTROLS,

@@ -36,7 +36,7 @@ export function RotatingHeroWord() {
       className="relative mt-1 block h-[1.22em] overflow-hidden text-accent-text"
     >
       <span
-        className="block transition-transform duration-500 ease-out"
+        className="block transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)]"
         style={{
           transform: `translate3d(0, -${index * 25}%, 0)`,
         }}

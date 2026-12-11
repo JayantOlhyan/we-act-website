@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { AttributionTracker } from "@/components/attribution-tracker";
 import { AnalyticsScripts } from "@/components/analytics-scripts";
 import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
+import { MotionProvider } from "@/components/motion-provider";
 import { SITE_CONFIG } from "@/lib/site-config";
 import "./globals.css";
 
@@ -78,16 +79,18 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <AttributionTracker />
-        <SmoothScrollProvider />
-        <AnalyticsScripts />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
-        />
-        <SiteHeader />
-        <main id="main-content">{children}</main>
-        <SiteFooter />
+        <MotionProvider>
+          <AttributionTracker />
+          <SmoothScrollProvider />
+          <AnalyticsScripts />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
+          />
+          <SiteHeader />
+          <main id="main-content">{children}</main>
+          <SiteFooter />
+        </MotionProvider>
       </body>
     </html>
   );

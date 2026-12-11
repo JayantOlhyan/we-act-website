@@ -18,7 +18,7 @@ import { IndiaCoverageConsole } from "@/components/india-coverage-console";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { Reveal } from "@/components/reveal";
 import { CallLink, WhatsAppLink } from "@/components/tracked-contact-links";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import {
   APPROVED_PROOF_METRICS,
   COMPANY_AT_A_GLANCE,
@@ -232,7 +232,7 @@ export default function HomePage() {
                           alt={practice.imageAlt}
                           width={640}
                           height={400}
-                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.03]"
                         />
                         <span className="absolute left-3 top-3 rounded-sm border border-border bg-surface-elevated/95 px-2.5 py-1 text-xs font-medium text-foreground shadow-2xs">
                           {practice.buyer}

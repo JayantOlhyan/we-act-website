@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { animate, useInView, useReducedMotion } from "motion/react";
+import { useEffect, useMemo, useRef } from "react";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react";
 
 interface AnimatedMetricProps {
   value: string;
@@ -24,37 +30,73 @@ function parseMetricValue(raw: string): ParsedMetric | null {
   };
 }
 
-export function AnimatedMetric({ value, className }: AnimatedMetricProps) {
+function SpringCounter({
+  target,
+  suffix,
+  fallback,
+  className,
+}: {
+  target: number;
+  suffix: string;
+  fallback: string;
+  className?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const isInView = useInView(ref, { once: true, amount: 0.4 });
-  const parsed = useMemo(() => parseMetricValue(value), [value]);
-  const [display, setDisplay] = useState(value);
+
+  const mv = useSpring(0, { stiffness: 120, damping: 20 });
+  const text = useTransform(mv, (latest) => {
+    const rounded = Math.round(latest);
+    return `${rounded.toLocaleString("en-US")}${suffix}`;
+  });
 
   useEffect(() => {
-    if (!parsed || prefersReducedMotion || !isInView) {
-      setDisplay(value);
+    if (prefersReducedMotion) {
+      mv.jump(target);
       return;
     }
+    if (isInView) {
+      mv.set(target);
+    }
+  }, [isInView, mv, prefersReducedMotion, target]);
 
-    const controls = animate(0, parsed.target, {
-      duration: 0.95,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (latest) => {
-        const rounded = Math.round(latest);
-        setDisplay(`${rounded.toLocaleString("en-US")}${parsed.suffix}`);
-      },
-      onComplete: () => {
-        setDisplay(value);
-      },
-    });
-
-    return () => controls.stop();
-  }, [isInView, parsed, prefersReducedMotion, value]);
+  if (prefersReducedMotion) {
+    return (
+      <span ref={ref} aria-label={fallback} className={`tabular-nums ${className ?? ""}`}>
+        {fallback}
+      </span>
+    );
+  }
 
   return (
-    <span ref={ref} aria-label={value} className={className}>
-      {display}
-    </span>
+    <motion.span
+      ref={ref}
+      aria-label={fallback}
+      className={`tabular-nums ${className ?? ""}`}
+    >
+      {text}
+    </motion.span>
+  );
+}
+
+export function AnimatedMetric({ value, className }: AnimatedMetricProps) {
+  const parsed = useMemo(() => parseMetricValue(value), [value]);
+
+  if (!parsed) {
+    return (
+      <span aria-label={value} className={`tabular-nums ${className ?? ""}`}>
+        {value}
+      </span>
+    );
+  }
+
+  return (
+    <SpringCounter
+      target={parsed.target}
+      suffix={parsed.suffix}
+      fallback={value}
+      className={className}
+    />
   );
 }

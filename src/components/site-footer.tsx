@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, FileText, ShieldCheck } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { NAV_LINKS, SITE_CONFIG } from "@/lib/site-config";
 
 const CREDENTIAL_BADGES = [

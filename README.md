@@ -17,6 +17,7 @@ Production lead-capture website for **WeAct Global Solutions (OPC) Pvt. Ltd.** â
   - `/verification-kyc`, `/merchant-onboarding`, `/field-it-support` â€” Full buyer-specific landing pages with cross-practice navigation, pre-selected enquiry forms, WhatsApp/Call, and Company Profile links
   - `/company-profile`, `/thank-you`, `/privacy` â€” Gated 5-page PDF download (`public/WeAct_Global_Company_Profile_Vendor_Empanelment.pdf`), confirmation + WhatsApp escalation, and DPDP Act 2023 privacy notice
   - **Calm B2B Motion & Immersive Route Transitions**: Slow quintic full-page glide (`SmoothScrollProvider`) on every `#enquiry` trigger, airy daylight page-to-page transitions (`src/app/template.tsx`), animated proof counters (`AnimatedMetric`), `AnimatePresence` switcher crossfades, Audit-Ready Report Specimen grid, and `Reveal` card entrances, all honoring `prefers-reduced-motion`
+  - **Micro-Interaction System** (Jayant Systems `micro-interactions` skill): shared spring/fade tokens (`src/lib/motion.ts`), global `<MotionConfig reducedMotion="user">` (`src/components/motion-provider.tsx`), spring press feedback on every button (`MotionButton` + `active:scale-[0.97]` on link-buttons via `src/components/ui/button-variants.ts`), sliding `layoutId` tab indicators (header nav, sector switcher, lifecycle console, India zone selector), direction-aware panel slides, spring-driven proof counters, Menu/X and submit-state icon morphs, animated mobile menu (Escape to close), and gate-form to download-card crossfade. Route transitions now settle in about 350ms, and hover-zoom only runs on hover-capable pointers
   - **Brand & SEO Polish**: Vector SVG favicon (`src/app/icon.svg`), dynamic OpenGraph social card (`src/app/opengraph-image.tsx`), branded 404 page (`src/app/not-found.tsx`), canonical/Twitter metadata, and `Organization` JSON-LD structured data
 - [x] **Attribution & Enquiry Pipeline**: First-touch UTM capture (`src/lib/attribution.ts`, upgrades direct-visit sessions when incoming UTM parameters arrive), honeypot spam trap, server-side `zod` validation (`/api/enquiry`), Resend email hook, and production Netlify Forms static registry (`public/__forms.html`, skipped on `localhost`).
 - [x] **Build, Lint, E2E Form & Multi-Aspect-Ratio Browser QA**:
@@ -32,7 +33,7 @@ Production lead-capture website for **WeAct Global Solutions (OPC) Pvt. Ltd.** â
 - **Styling:** Tailwind CSS v4 (CSS-first tokens in `src/app/globals.css`)
 - **UI Primitives:** shadcn/ui (`components.json` configured with `@magicui` and `@kibo-ui` registries)
 - **Forms & Validation:** `react-hook-form` + `zod` (client & server)
-- **Motion:** `motion` (`motion/react`, minimal with `prefers-reduced-motion`)
+- **Motion:** `motion` (`motion/react`), shared tokens in `src/lib/motion.ts`, interruptible springs, reduced-motion falls back to opacity fades
 - **Icons:** `lucide-react`
 - **Hosting & Forms:** Netlify (`netlify.toml` + `public/__forms.html`)
 

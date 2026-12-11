@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, Phone, X } from "lucide-react";
 import { NAV_LINKS, SITE_CONFIG } from "@/lib/site-config";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { fade, spring } from "@/lib/motion";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -19,8 +21,20 @@ const ENQUIRY_PAGES = new Set([
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
   const enquiryHref = ENQUIRY_PAGES.has(pathname) ? "#enquiry" : "/#enquiry";
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
@@ -61,13 +75,20 @@ export function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "whitespace-nowrap rounded-sm px-3 py-2 text-sm font-medium transition-colors duration-150",
+                  "relative whitespace-nowrap rounded-sm px-3 py-2 text-sm font-medium transition-colors duration-150",
                   isActive
-                    ? "bg-accent-subtle text-accent-text"
+                    ? "text-accent-text"
                     : "text-foreground/85 hover:bg-surface-elevated hover:text-foreground"
                 )}
               >
-                {link.label}
+                {isActive ? (
+                  <motion.span
+                    layoutId="header-nav-indicator"
+                    transition={spring.smooth}
+                    className="pointer-events-none absolute inset-0 rounded-sm bg-accent-subtle"
+                  />
+                ) : null}
+                <span className="relative z-10">{link.label}</span>
               </Link>
             );
           })}
@@ -95,72 +116,99 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <button
+        <motion.button
           type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-border-strong bg-surface-elevated text-foreground lg:hidden"
+          whileTap={{ scale: 0.95 }}
+          transition={spring.snappy}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-border-strong bg-surface-elevated text-foreground cursor-pointer lg:hidden"
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           onClick={() => setMobileOpen((prev) => !prev)}
         >
-          {mobileOpen ? (
-            <X className="size-5" aria-hidden="true" />
-          ) : (
-            <Menu className="size-5" aria-hidden="true" />
-          )}
-        </button>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={mobileOpen ? "close" : "menu"}
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.6, filter: "blur(4px)" }
+              }
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.6, filter: "blur(4px)" }
+              }
+              transition={prefersReducedMotion ? fade : spring.snappy}
+              className="inline-flex items-center justify-center"
+            >
+              {mobileOpen ? (
+                <X className="size-5" aria-hidden="true" />
+              ) : (
+                <Menu className="size-5" aria-hidden="true" />
+              )}
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
       </div>
 
-      {mobileOpen ? (
-        <div
-          id="mobile-nav"
-          className="border-t border-border bg-surface px-5 py-4 lg:hidden"
-        >
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => {
-              const isActive = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "min-h-11 flex items-center rounded-sm px-3 text-base font-medium",
-                    isActive
-                      ? "bg-accent-subtle text-accent-text"
-                      : "text-foreground hover:bg-surface-elevated"
-                  )}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="mt-4 flex flex-col gap-2.5 border-t border-border pt-4">
-            <Link
-              href={enquiryHref}
-              onClick={() => setMobileOpen(false)}
-              className={buttonVariants({ variant: "accent" })}
-            >
-              Request verification
-            </Link>
-            <a
-              href={SITE_CONFIG.phoneHref}
-              onClick={() => {
-                setMobileOpen(false);
-                trackEvent("call_click", {
-                  page_path: pathname,
-                  label: "mobile_menu",
-                });
-              }}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              <Phone className="size-4" aria-hidden="true" />
-              <span className="tabular-nums">{SITE_CONFIG.phoneDisplay}</span>
-            </a>
-          </div>
-        </div>
-      ) : null}
+      <AnimatePresence initial={false}>
+        {mobileOpen ? (
+          <motion.div
+            id="mobile-nav"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={prefersReducedMotion ? fade : spring.smooth}
+            className="border-t border-border bg-surface px-5 py-4 lg:hidden"
+          >
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+              {NAV_LINKS.map((link) => {
+                const isActive = pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "min-h-11 flex items-center rounded-sm px-3 text-base font-medium transition-colors duration-150",
+                      isActive
+                        ? "bg-accent-subtle text-accent-text"
+                        : "text-foreground hover:bg-surface-elevated"
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            <div className="mt-4 flex flex-col gap-2.5 border-t border-border pt-4">
+              <Link
+                href={enquiryHref}
+                onClick={() => setMobileOpen(false)}
+                className={buttonVariants({ variant: "accent" })}
+              >
+                Request verification
+              </Link>
+              <a
+                href={SITE_CONFIG.phoneHref}
+                onClick={() => {
+                  setMobileOpen(false);
+                  trackEvent("call_click", {
+                    page_path: pathname,
+                    label: "mobile_menu",
+                  });
+                }}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <Phone className="size-4" aria-hidden="true" />
+                <span className="tabular-nums">{SITE_CONFIG.phoneDisplay}</span>
+              </a>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }

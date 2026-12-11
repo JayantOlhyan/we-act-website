@@ -5,11 +5,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AlertCircle, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { fade, spring } from "@/lib/motion";
 import { SERVICE_OPTIONS } from "@/lib/site-config";
 import { getFirstTouchAttribution } from "@/lib/attribution";
 import { trackEvent } from "@/lib/analytics";
@@ -32,6 +34,7 @@ export function EnquiryForm({
 }: EnquiryFormProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -346,17 +349,36 @@ export function EnquiryForm({
             disabled={isSubmitting}
             className="w-full sm:w-auto"
           >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="animate-spin" aria-hidden="true" />
-                <span>Submitting enquiry...</span>
-              </>
-            ) : (
-              <>
-                <span>Submit enquiry</span>
-                <ArrowRight aria-hidden="true" />
-              </>
-            )}
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={isSubmitting ? "submitting" : "idle"}
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.92, filter: "blur(2px)" }
+                }
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.92, filter: "blur(2px)" }
+                }
+                transition={prefersReducedMotion ? fade : spring.snappy}
+                className="inline-flex items-center gap-2"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="animate-spin" aria-hidden="true" />
+                    <span>Submitting enquiry...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Submit enquiry</span>
+                    <ArrowRight aria-hidden="true" />
+                  </>
+                )}
+              </motion.span>
+            </AnimatePresence>
           </Button>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="size-4 shrink-0 text-accent-text" aria-hidden="true" />
