@@ -158,7 +158,7 @@ export function CompanyProfileForm() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
                 href={SITE_CONFIG.profilePdfPath}
                 download="WeAct_Global_Company_Profile_Vendor_Empanelment.pdf"
